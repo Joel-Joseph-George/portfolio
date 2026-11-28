@@ -1,0 +1,140 @@
+---
+import { getImage } from "astro:assets";
+import type { Photo } from "@portfolio/shared";
+
+interface Props {
+  photos: (Photo & { src: string })[];
+}
+const { photos } = Astro.props;
+
+// The strip shows photos up to 460px tall; 920px copies stay sharp on 2× screens.
+// Astro makes these smaller WebP copies at build time; the viewer loads the original.
+const THUMB_H = 920;
+const items = await Promise.all(
+  photos.map(async (p, i) => {
+    const w = p.width ?? 1200;
+    const h = p.height ?? 1600;
+    let thumb = p.src;
+    try {
+      const tw = Math.round((THUMB_H * w) / h);
+      thumb = (await getImage({ src: p.src, width: tw, height: THUMB_H, format: "webp", quality: 78 })).src;
+    } catch (e) {
+      console.warn(`[photos] Using the original for photo ${i + 1}: ${(e as Error).message}`);
+    }
+    return { thumb, full: p.src, w, h, caption: p.caption, alt: p.alt || p.caption || `Photograph ${i + 1}` };
+  }),
+);
+const viewerData = JSON.stringify(items.map(({ full, caption, alt }) => ({ full, caption, alt })));
+---
+<div class="pc" data-carousel>
+  <div class="pc-head">
+    <span class="pc-count" aria-live="polite"><b data-pos>1</b> / {items.length}</span>
+    <div class="pc-nav">
+      <button type="button" class="pc-btn" data-prev aria-label="Previous photos">←</button>
+      <button type="button" class="pc-btn" data-next aria-label="Next photos">→</button>
+    </div>
+  </div>
+  <div class="pc-track" tabindex="0" role="region" aria-label="Photographs. Scroll sideways, or open one to view it full screen.">
+    {items.map((p, i) => (
+      <button type="button" class="pc-item" data-i={i} style={`--ar:${p.w}/${p.h}`} aria-label={`Open photo ${i + 1} of ${items.length}`}>
+        <img src={p.thumb} alt={p.alt} width={p.w} height={p.h} loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+      </button>
+    ))}
+  </div>
+</div>
+
+<dialog class="lb" aria-label="Photo viewer">
+  <button type="button" class="lb-btn lb-close" data-close aria-label="Close">✕</button>
+  <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label="Previous photo">←</button>
+  <figure class="lb-fig">
+    <img data-lb-img alt="" />
+    <figcaption><span data-lb-cap></span><span class="lb-count" data-lb-count></span></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" data-lb-next aria-label="Next photo">→</button>
+</dialog>
+
+<script is:inline type="application/json" id="pc-data" set:html={viewerData} />
+
+<script>
+  type Item = { full: string; caption: string; alt: string };
+  const root = document.querySelector<HTMLElement>("[data-carousel]");
+  const dataEl = document.getElementById("pc-data");
+  const dialog = document.querySelector<HTMLDialogElement>("dialog.lb");
+
+  if (root && dataEl && dialog) {
+    const items: Item[] = JSON.parse(dataEl.textContent || "[]");
+    const track = root.querySelector<HTMLElement>(".pc-track")!;
+    const cards = Array.from(track.querySelectorAll<HTMLButtonElement>(".pc-item"));
+    const pos = root.querySelector<HTMLElement>("[data-pos]")!;
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-next]")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+
+    // Strip: arrows page by ~80% of the visible width; the counter follows the scroll.
+    const page = (dir: 1 | -1) => track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior });
+    prevBtn.addEventListener("click", () => page(-1));
+    nextBtn.addEventListener("click", () => page(1));
+
+    const update = () => {
+      const left = track.scrollLeft;
+      let first = 0;
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i]!.offsetLeft - track.offsetLeft + cards[i]!.offsetWidth / 2 > left) { first = i; break; }
+      }
+      pos.textContent = String(first + 1);
+      prevBtn.disabled = left <= 2;
+      nextBtn.disabled = left + track.clientWidth >= track.scrollWidth - 2;
+    };
+    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    // Viewer
+    const img = dialog.querySelector<HTMLImageElement>("[data-lb-img]")!;
+    const cap = dialog.querySelector<HTMLElement>("[data-lb-cap]")!;
+    const count = dialog.querySelector<HTMLElement>("[data-lb-count]")!;
+    let current = 0;
+
+    const preload = (i: number) => {
+      const it = items[(i + items.length) % items.length];
+      if (it) new Image().src = it.full;
+    };
+    const show = (i: number) => {
+      current = (i + items.length) % items.length;
+      const it = items[current]!;
+      img.src = it.full;
+      img.alt = it.alt;
+      cap.textContent = it.caption;
+      count.textContent = `${current + 1} / ${items.length}`;
+      preload(current + 1);
+      preload(current - 1);
+    };
+    const open = (i: number) => {
+      show(i);
+      dialog.showModal();
+    };
+    const close = () => dialog.close();
+
+    cards.forEach((c) => c.addEventListener("click", () => open(Number(c.dataset.i))));
+    dialog.querySelector("[data-close]")!.addEventListener("click", close);
+    dialog.querySelector("[data-lb-prev]")!.addEventListener("click", () => show(current - 1));
+    dialog.querySelector("[data-lb-next]")!.addEventListener("click", () => show(current + 1));
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+    });
+    // Click on the dark backdrop closes; clicks on the photo or buttons don't.
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
+    // Keep the strip in step with what was viewed.
+    dialog.addEventListener("close", () => cards[current]?.scrollIntoView({ inline: "nearest", block: "nearest", behavior }));
+
+    // Swipe left/right in the viewer on touch screens.
+    let startX = 0;
+    dialog.addEventListener("touchstart", (e) => { startX = e.touches[0]!.clientX; }, { passive: true });
+    dialog.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0]!.clientX - startX;
+      if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>

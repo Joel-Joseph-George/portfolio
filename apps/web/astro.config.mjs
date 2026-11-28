@@ -5,4 +5,6 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   output: "static",
   site: process.env.PUBLIC_SITE_URL || undefined,
+  // Lets the build make resized copies of photos stored in Supabase.
+  image: { remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }] },
 });

@@ -1,6 +1,7 @@
 ---
 import type { InstagramPost, Photo, Showcase } from "@portfolio/shared";
 import Icon from "./Icon.astro";
+import PhotoCarousel from "./PhotoCarousel.astro";
 import { instagramHandle, mediaUrl } from "../lib/content";
 
 interface Props {
@@ -23,22 +24,7 @@ const shown = photos.map((p) => ({ ...p, src: mediaUrl(p.storage_path) })).filte
     <div class="sec-head"><h2>Beyond code</h2><span class="eyebrow">Photography · video · design</span></div>
     {intro && <p class="intro">{intro}</p>}
 
-    {shown.length > 0 && (
-      <div class="photos">
-        {shown.map((p, i) => (
-          <figure class={`ph ${p.layout === "normal" ? "" : p.layout}`} data-cap={p.caption || undefined} style="margin:0">
-            <img
-              src={p.src!}
-              alt={p.alt || p.caption || "Photograph"}
-              loading={i < 2 ? "eager" : "lazy"}
-              decoding="async"
-              width={p.width ?? undefined}
-              height={p.height ?? undefined}
-            />
-          </figure>
-        ))}
-      </div>
-    )}
+    {shown.length > 0 && <PhotoCarousel photos={shown.map((p) => ({ ...p, src: p.src! }))} />}
 
     {feed.length > 0 && (
       <div class="ig-feed">

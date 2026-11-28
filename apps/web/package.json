@@ -13,6 +13,7 @@
     "@portfolio/shared": "workspace:*",
     "@supabase/supabase-js": "^2.47.10",
     "astro": "^5.1.1",
+    "sharp": "^0.35.5",
     "simple-icons": "^14.0.0"
   },
   "devDependencies": {
