@@ -1,7 +1,8 @@
 ---
-import type { InstagramPost, Photo, Showcase } from "@portfolio/shared";
+import type { InstagramPost, Photo, Showcase, SkillGroup } from "@portfolio/shared";
 import Icon from "./Icon.astro";
 import PhotoCarousel from "./PhotoCarousel.astro";
+import Toolkit from "./Toolkit.astro";
 import { instagramHandle, mediaUrl } from "../lib/content";
 
 interface Props {
@@ -13,8 +14,10 @@ interface Props {
   isPhotographyAccount: boolean;
   /** Latest posts copied from Instagram by the daily sync. */
   instagram: InstagramPost[];
+  /** Photography / video / design tool groups. */
+  toolkit: SkillGroup[];
 }
-const { intro, photos, showcase, instagramUrl, isPhotographyAccount, instagram } = Astro.props;
+const { intro, photos, showcase, instagramUrl, isPhotographyAccount, instagram, toolkit } = Astro.props;
 const feed = instagram.map((p) => ({ ...p, src: mediaUrl(p.image_path) })).filter((p) => p.src);
 const handle = instagramHandle(instagramUrl);
 const shown = photos.map((p) => ({ ...p, src: mediaUrl(p.storage_path) })).filter((p) => p.src);
@@ -25,6 +28,7 @@ const shown = photos.map((p) => ({ ...p, src: mediaUrl(p.storage_path) })).filte
     {intro && <p class="intro">{intro}</p>}
 
     {shown.length > 0 && <PhotoCarousel photos={shown.map((p) => ({ ...p, src: p.src! }))} />}
+    {toolkit.length > 0 && <Toolkit groups={toolkit} />}
 
     {feed.length > 0 && (
       <div class="ig-feed">

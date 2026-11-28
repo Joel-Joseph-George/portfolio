@@ -24,7 +24,7 @@ pnpm dev:admin    # http://localhost:5174, needs apps/admin/.env
 ### 1. Supabase (free)
 
 1. Create a project at supabase.com.
-2. SQL editor: run `supabase/migrations/0001_init.sql`, then `0002_grants.sql`, `0003_hero_slideshow.sql`, `0004_photography_instagram.sql` and `0005_instagram.sql` (all in `supabase/migrations/`), then `supabase/seed.sql`.
+2. SQL editor: run `supabase/migrations/0001_init.sql`, then `0002_grants.sql`, `0003_hero_slideshow.sql`, `0004_photography_instagram.sql`, `0005_instagram.sql` and `0006_creative_toolkit.sql` (all in `supabase/migrations/`), then `supabase/seed.sql`.
 3. Authentication → Sign In / Providers: turn **off** "Allow new users to sign up".
 4. Authentication → Users → Add user: create your login (email + password).
 5. Make that user an admin (SQL editor, use the id from the Users list):

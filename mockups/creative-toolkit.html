@@ -1,0 +1,151 @@
+<title>Creative Toolkit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the live site's Beyond code section, with the reel/design cards replaced by a 3-column creative toolkit. Same tokens as the site. */
+:root {
+  --bg: #ffffff; --surface: #eeeef2; --card: #f7f7f9; --fg: #0f0f14; --muted: #4d4d5a;
+  --line: #e3e3e9; --accent: #5b36e0; --accent-soft: #f0ecff; --tint: 12%;
+  --display: "Newsreader", Georgia, serif;
+  --body: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #100f15; --surface: #1f1d28; --card: #18161f; --fg: #ece9f3; --muted: #9a94ab;
+    --line: #2a2734; --accent: #ad9cff; --accent-soft: #231e38; --tint: 16%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #100f15; --surface: #1f1d28; --card: #18161f; --fg: #ece9f3; --muted: #9a94ab;
+  --line: #2a2734; --accent: #ad9cff; --accent-soft: #231e38; --tint: 16%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 .97rem/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 90rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+@media (min-width: 720px) { .wrap { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(48px, env(safe-area-inset-right, 0px)); } }
+
+.note { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; font: 400 .74rem/1.5 var(--mono); color: var(--muted); padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; margin-bottom: 32px; }
+.note b { color: var(--fg); font-weight: 500; }
+.note .key { display: inline-flex; align-items: center; gap: 6px; }
+.note .key i { display: inline-block; width: 18px; height: 12px; border-radius: 4px; border: 1px dashed var(--muted); }
+.theme { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+h2 { font: 400 clamp(1.4rem, 2.2vw, 1.75rem)/1.2 var(--display); letter-spacing: -.01em; margin: 0; }
+.eyebrow { font: 500 .74rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.intro { color: var(--muted); max-width: 40rem; margin: 0 0 24px; }
+
+/* Photo strip, as on the live site (placeholder tiles) */
+.pc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.pc-count { font: 400 .8rem/1 var(--mono); color: var(--muted); }
+.pc-count b { color: var(--fg); font-weight: 500; }
+.pc-nav { display: flex; gap: 8px; }
+.pc-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+.strip { display: flex; gap: 10px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.tile { flex: none; height: clamp(180px, 26vw, 300px); border-radius: 12px; }
+.t1 { aspect-ratio: 9/16; background: linear-gradient(170deg, #f2b46b, #7a4d3a 70%, #2b2229); }
+.t2 { aspect-ratio: 16/9; background: linear-gradient(180deg, #e9c79a, #b48863 55%, #3a3233); }
+.t3 { aspect-ratio: 3/4; background: linear-gradient(160deg, #a9c3d8, #6f8ea8 50%, #2f3c4c); }
+.t4 { aspect-ratio: 4/3; background: linear-gradient(200deg, #d8c6a6, #8f7c63 60%, #403830); }
+.t5 { aspect-ratio: 9/16; background: linear-gradient(170deg, #4b5d43, #8ea27c 60%, #d4dcc4); }
+
+/* Creative toolkit */
+.kit-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 36px 0 14px; }
+.kit-head h3 { font: 400 1.15rem/1.3 var(--display); margin: 0; }
+.kit-head span { font: 400 .78rem/1 var(--mono); color: var(--muted); }
+.kit { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 760px) { .kit { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kbox { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ktop { display: flex; align-items: center; gap: 12px; }
+.kicon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.kicon svg { width: 20px; height: 20px; }
+.ktop h4 { margin: 0; font: 500 1rem/1.3 var(--body); }
+.ktop p { margin: 2px 0 0; font-size: .84rem; color: var(--muted); }
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tools li { display: flex; align-items: center; gap: 10px; font-size: .92rem; }
+.tools li small { margin-left: auto; font: 400 .72rem/1 var(--mono); color: var(--muted); }
+.chip { --c: var(--fg); width: 26px; height: 26px; border-radius: 7px; flex: none; display: grid; place-items: center; font: 600 .6rem/1 var(--mono); color: var(--c); background: color-mix(in srgb, var(--c) var(--tint), transparent); border: 1px solid color-mix(in srgb, var(--c) 24%, transparent); }
+.tools li.maybe { color: var(--muted); }
+.tools li.maybe .chip { border-style: dashed; background: transparent; color: var(--muted); border-color: var(--muted); }
+
+.ig { margin-top: 20px; display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+.ig svg { width: 15px; height: 15px; }
+</style>
+
+<div class="wrap">
+  <div class="note">
+    <span><b>MOCKUP</b> · Beyond code with a creative toolkit instead of the empty reel/design cards</span>
+    <span class="key"><i></i> dashed = a suggestion; tell me which you actually use</span>
+    <button class="theme" id="themeBtn" type="button">Switch theme</button>
+  </div>
+
+  <div class="sec-head"><h2>Beyond code</h2><span class="eyebrow">Photography · video · design</span></div>
+  <p class="intro">I photograph everyday moments, cut short videos and design for friends. It's also why I built Video Converter.</p>
+
+  <div class="pc-head">
+    <span class="pc-count"><b>1</b> / 38</span>
+    <div class="pc-nav"><button class="pc-btn" type="button" aria-label="Previous">←</button><button class="pc-btn" type="button" aria-label="Next">→</button></div>
+  </div>
+  <div class="strip" aria-label="Photo strip (sample tiles)">
+    <div class="tile t1"></div><div class="tile t2"></div><div class="tile t3"></div><div class="tile t4"></div><div class="tile t5"></div><div class="tile t2"></div>
+  </div>
+
+  <div class="kit-head"><h3>Creative toolkit</h3><span>What I edit and design with</span></div>
+  <div class="kit">
+    <section class="kbox">
+      <div class="ktop">
+        <span class="kicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>
+        <div><h4>Photography</h4><p>Culling, colour grading and retouching</p></div>
+      </div>
+      <ul class="tools">
+        <li><span class="chip" style="--c:#31a8ff">Lr</span>Adobe Lightroom</li>
+        <li><span class="chip" style="--c:#2b8fd6">Ps</span>Adobe Photoshop</li>
+        <li class="maybe"><span class="chip">Sn</span>Snapseed<small>suggestion</small></li>
+        <li class="maybe"><span class="chip">VS</span>VSCO<small>suggestion</small></li>
+      </ul>
+    </section>
+
+    <section class="kbox">
+      <div class="ktop">
+        <span class="kicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/></svg></span>
+        <div><h4>Video</h4><p>Editing, colour and sound for reels and short films</p></div>
+      </div>
+      <ul class="tools">
+        <li><span class="chip" style="--c:#e2574c">Da</span>DaVinci Resolve</li>
+        <li><span class="chip" style="--c:#8e5bd8">Fc</span>Final Cut Pro</li>
+        <li><span class="chip">Cc</span>CapCut</li>
+        <li class="maybe"><span class="chip">Pr</span>Adobe Premiere Pro<small>suggestion</small></li>
+        <li class="maybe"><span class="chip">Ae</span>Adobe After Effects<small>suggestion</small></li>
+      </ul>
+    </section>
+
+    <section class="kbox">
+      <div class="ktop">
+        <span class="kicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>
+        <div><h4>Design</h4><p>Posters, social posts and brand pieces</p></div>
+      </div>
+      <ul class="tools">
+        <li><span class="chip" style="--c:#00a8b5">Ca</span>Canva</li>
+        <li><span class="chip" style="--c:#2b8fd6">Ps</span>Adobe Photoshop</li>
+        <li class="maybe"><span class="chip">Fi</span>Figma<small>suggestion</small></li>
+        <li class="maybe"><span class="chip">Ai</span>Adobe Illustrator<small>suggestion</small></li>
+      </ul>
+    </section>
+  </div>
+
+  <a class="ig" href="https://www.instagram.com/thatjoepictures" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+    @thatjoepictures on Instagram
+  </a>
+</div>
+
+<script>
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var r = document.documentElement;
+    var cur = r.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    r.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+</script>

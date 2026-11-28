@@ -7,6 +7,7 @@ import {
   ShowcaseKind,
   ShowcaseSchema,
   SkillGroupIcon,
+  SkillGroupSection,
   SkillGroupSchema,
   TABLES,
 } from "@portfolio/shared";
@@ -90,16 +91,18 @@ export const experienceConfig: CollectionConfig = {
 
 export const stackConfig: CollectionConfig = {
   table: TABLES.skillGroups,
-  title: "Stack",
-  description: "Groups of tools. Icons come from simpleicons.org; use the slug from the icon's page.",
+  title: "Stack & toolkit",
+  description: "Tool groups. “stack” shows in the Stack section; “creative” shows as the toolkit under your photos. Icons come from simpleicons.org; use the slug from the icon's page.",
   schema: SkillGroupSchema,
   label: (r) => String(r.name || "Untitled"),
-  meta: (r) => `${Array.isArray(r.items) ? r.items.length : 0} items`,
+  meta: (r) => `${r.section === "creative" ? "Toolkit" : "Stack"} · ${Array.isArray(r.items) ? r.items.length : 0} items`,
   makeId: (r) => slugify(String(r.name || "")) || crypto.randomUUID(),
-  newItem: () => ({ name: "", icon: "code", items: [] }),
+  newItem: () => ({ name: "", icon: "code", section: "stack", description: "", items: [] }),
   fields: [
     { key: "name", label: "Group name", type: "text" },
     { key: "icon", label: "Group icon", type: "select", options: SkillGroupIcon.options },
+    { key: "section", label: "Shows in", type: "select", options: SkillGroupSection.options, hint: "stack = Stack section · creative = toolkit under the photos" },
+    { key: "description", label: "One-line description", type: "text", hint: "Shown under the name on toolkit cards." },
     {
       key: "items",
       label: "Tools",

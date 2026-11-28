@@ -31,7 +31,15 @@ export function getContent(): Promise<SiteContent> {
 async function load(): Promise<SiteContent> {
   if (!url || !anonKey) {
     console.warn("[content] Supabase env not set, building from seed content.");
-    return SiteContentSchema.parse(seedContent);
+    // Same rule as the database queries: unpublished items stay hidden.
+    const c = SiteContentSchema.parse(seedContent);
+    return {
+      ...c,
+      projects: c.projects.filter((x) => x.published),
+      experience: c.experience.filter((x) => x.published),
+      photos: c.photos.filter((x) => x.published),
+      showcase: c.showcase.filter((x) => x.published),
+    };
   }
 
   const db = createClient(url, anonKey, { auth: { persistSession: false } });

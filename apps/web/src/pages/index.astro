@@ -13,14 +13,16 @@ const c = await getContent();
 const p = c.profile;
 
 const jobs = c.experience.filter((x) => x.kind === "job");
+const stackGroups = c.skillGroups.filter((g) => g.section === "stack");
+const toolkit = c.skillGroups.filter((g) => g.section === "creative");
 const education = c.experience.filter((x) => x.kind === "education");
 
-const hasBeyond = c.photos.length > 0 || c.instagram.length > 0 || c.showcase.length > 0 || !!p.beyond_intro;
+const hasBeyond = c.photos.length > 0 || c.instagram.length > 0 || toolkit.length > 0 || c.showcase.length > 0 || !!p.beyond_intro;
 const sections = [
   { id: "work", label: "Work", show: c.projects.length > 0 },
   { id: "experience", label: "Experience", show: jobs.length > 0 },
   { id: "education", label: "Education", show: education.length > 0 },
-  { id: "stack", label: "Stack", show: c.skillGroups.length > 0 },
+  { id: "stack", label: "Stack", show: stackGroups.length > 0 },
   { id: "beyond", label: "Beyond code", show: hasBeyond },
   { id: "contact", label: "Contact", show: true },
 ].filter((s) => s.show);
@@ -34,7 +36,7 @@ const plainHeadline = p.headline.replaceAll("*", "");
     {c.projects.length > 0 && <Work projects={c.projects} />}
     {jobs.length > 0 && <Experience id="experience" title="Experience" eyebrow="Where I've worked" items={jobs} />}
     {education.length > 0 && <Experience id="education" title="Education" items={education} />}
-    {c.skillGroups.length > 0 && <Stack groups={c.skillGroups} />}
+    {stackGroups.length > 0 && <Stack groups={stackGroups} />}
     {hasBeyond && (
       <Beyond
         intro={p.beyond_intro}
@@ -43,6 +45,7 @@ const plainHeadline = p.headline.replaceAll("*", "");
         instagramUrl={p.photography_instagram_url || p.instagram_url}
         isPhotographyAccount={Boolean(p.photography_instagram_url)}
         instagram={c.instagram}
+        toolkit={toolkit}
       />
     )}
     <Contact profile={p} />

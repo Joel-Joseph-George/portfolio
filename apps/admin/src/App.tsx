@@ -12,7 +12,7 @@ const SECTIONS = [
   { id: "profile", label: "Profile" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
-  { id: "stack", label: "Stack" },
+  { id: "stack", label: "Stack & toolkit" },
   { id: "photos", label: "Photos" },
   { id: "instagram", label: "Instagram" },
   { id: "showcase", label: "Video & design" },

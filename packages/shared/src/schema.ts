@@ -97,12 +97,18 @@ export const SkillSchema = z.object({
 });
 export type Skill = z.infer<typeof SkillSchema>;
 
-export const SkillGroupIcon = z.enum(["code", "layout", "server", "lock", "database", "mobile", "sparkle", "terminal", "flask"]);
+export const SkillGroupIcon = z.enum(["code", "layout", "server", "lock", "database", "mobile", "sparkle", "terminal", "flask", "camera", "film", "pen"]);
+
+/** "stack" groups show in the Stack section; "creative" ones in the toolkit under the photos. */
+export const SkillGroupSection = z.enum(["stack", "creative"]);
 
 export const SkillGroupSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   icon: SkillGroupIcon,
+  section: SkillGroupSection.default("stack"),
+  /** One line under the group name (used by toolkit cards). */
+  description: z.string().default(""),
   items: z.array(SkillSchema).default([]),
   sort_order: z.number().int().default(0),
 });

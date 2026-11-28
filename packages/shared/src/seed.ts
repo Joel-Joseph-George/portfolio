@@ -175,6 +175,8 @@ export const seedContent: SiteContent = {
       id: "languages",
       name: "Languages",
       icon: "code",
+      section: "stack",
+      description: "",
       sort_order: 0,
       items: [
         { name: "TypeScript", icon: "typescript", short: "TS", color: "#3178c6" },
@@ -187,6 +189,8 @@ export const seedContent: SiteContent = {
       id: "frontend",
       name: "Front end",
       icon: "layout",
+      section: "stack",
+      description: "",
       sort_order: 1,
       items: [
         { name: "React", icon: "react", short: "Re", color: "#149eca" },
@@ -199,6 +203,8 @@ export const seedContent: SiteContent = {
       id: "backend",
       name: "Back end",
       icon: "server",
+      section: "stack",
+      description: "",
       sort_order: 2,
       items: [
         { name: "FastAPI", icon: "fastapi", short: "FA", color: "#009485" },
@@ -210,6 +216,8 @@ export const seedContent: SiteContent = {
       id: "auth",
       name: "Authentication",
       icon: "lock",
+      section: "stack",
+      description: "",
       sort_order: 3,
       items: [
         { name: "Better Auth", icon: "", short: "BA", color: "" },
@@ -222,6 +230,8 @@ export const seedContent: SiteContent = {
       id: "data",
       name: "Data & queues",
       icon: "database",
+      section: "stack",
+      description: "",
       sort_order: 4,
       items: [
         { name: "PostgreSQL", icon: "postgresql", short: "PG", color: "#336791" },
@@ -235,6 +245,8 @@ export const seedContent: SiteContent = {
       id: "mobile",
       name: "Mobile",
       icon: "mobile",
+      section: "stack",
+      description: "",
       sort_order: 5,
       items: [
         { name: "React Native", icon: "react", short: "RN", color: "#149eca" },
@@ -245,6 +257,8 @@ export const seedContent: SiteContent = {
       id: "ai",
       name: "AI",
       icon: "sparkle",
+      section: "stack",
+      description: "",
       sort_order: 6,
       items: [
         { name: "Gemini", icon: "googlegemini", short: "Ge", color: "#4f6fe0" },
@@ -256,6 +270,8 @@ export const seedContent: SiteContent = {
       id: "devops",
       name: "DevOps",
       icon: "terminal",
+      section: "stack",
+      description: "",
       sort_order: 7,
       items: [
         { name: "Docker", icon: "docker", short: "Dk", color: "#1d63ed" },
@@ -268,6 +284,8 @@ export const seedContent: SiteContent = {
       id: "testing",
       name: "Testing",
       icon: "flask",
+      section: "stack",
+      description: "",
       sort_order: 8,
       items: [
         { name: "Vitest", icon: "vitest", short: "Vt", color: "#6e9f18" },
@@ -275,11 +293,53 @@ export const seedContent: SiteContent = {
         { name: "Pytest", icon: "pytest", short: "Pt", color: "#0a9edc" },
       ],
     },
+    {
+      id: "creative-photo",
+      name: "Photography",
+      icon: "camera",
+      section: "creative",
+      description: "Culling, colour grading and retouching",
+      sort_order: 0,
+      items: [
+        { name: "Adobe Lightroom", icon: "", short: "Lr", color: "#31a8ff" },
+        { name: "VSCO", icon: "vsco", short: "VS", color: "" },
+        { name: "Snapseed", icon: "", short: "Sn", color: "#1fa463" },
+      ],
+    },
+    {
+      id: "creative-video",
+      name: "Video",
+      icon: "film",
+      section: "creative",
+      description: "Editing, colour and sound for reels and short films",
+      sort_order: 1,
+      items: [
+        { name: "CapCut", icon: "", short: "Cc", color: "" },
+        { name: "DaVinci Resolve", icon: "davinciresolve", short: "Da", color: "#e2574c" },
+        { name: "Final Cut Pro", icon: "", short: "Fc", color: "#8e5bd8" },
+        { name: "Adobe Premiere Pro", icon: "", short: "Pr", color: "#9999ff" },
+        { name: "Adobe After Effects", icon: "", short: "Ae", color: "#9a8cff" },
+      ],
+    },
+    {
+      id: "creative-design",
+      name: "Design",
+      icon: "pen",
+      section: "creative",
+      description: "Posters, social posts and brand pieces",
+      sort_order: 2,
+      items: [
+        { name: "Adobe Photoshop", icon: "", short: "Ps", color: "#31a8ff" },
+        { name: "Canva", icon: "canva", short: "Ca", color: "#00a8b5" },
+        { name: "Figma", icon: "figma", short: "Fi", color: "#f24e1e" },
+        { name: "Adobe Illustrator", icon: "", short: "Ai", color: "#ff9a00" },
+      ],
+    },
   ],
   photos: [],
   showcase: [
-    { id: "reel", kind: "video", title: "Video reel", subtitle: "Edits and short films", url: "", sort_order: 0, published: true },
-    { id: "design", kind: "design", title: "Design work", subtitle: "Posters and brand pieces", url: "", sort_order: 1, published: true },
+    { id: "reel", kind: "video", title: "Video reel", subtitle: "Edits and short films", url: "", sort_order: 0, published: false },
+    { id: "design", kind: "design", title: "Design work", subtitle: "Posters and brand pieces", url: "", sort_order: 1, published: false },
   ],
   instagram: [],
 };

@@ -1,0 +1,37 @@
+---
+import type { SkillGroup } from "@portfolio/shared";
+import Icon from "./Icon.astro";
+import { brandIcon } from "../lib/icons";
+
+interface Props {
+  groups: SkillGroup[];
+}
+const { groups } = Astro.props;
+---
+<div class="kit-head"><h3>Creative toolkit</h3><span>What I edit and design with</span></div>
+<div class="kit">
+  {groups.map((g) => (
+    <section class="kbox">
+      <div class="ktop">
+        <span class="kicon"><Icon name={g.icon} /></span>
+        <div>
+          <h4>{g.name}</h4>
+          {g.description && <p>{g.description}</p>}
+        </div>
+      </div>
+      <ul class="ktools">
+        {g.items.map((s) => {
+          const logo = brandIcon(s.icon);
+          return (
+            <li>
+              <span class="chip" style={s.color ? `--c:${s.color}` : undefined}>
+                {logo ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo.path} /></svg> : s.short || s.name.slice(0, 2)}
+              </span>
+              {s.name}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
