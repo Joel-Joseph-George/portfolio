@@ -106,7 +106,7 @@ export function InstagramEditor({ session }: { session: Session }) {
             <dl className="status-list">
               <div><dt>Status</dt><dd className={status.last_sync_error ? "bad" : "good"}>{status.last_sync_error ? "Last sync failed" : "Connected"}</dd></div>
               <div><dt>Last sync</dt><dd>{fmt(status.last_sync_at)}</dd></div>
-              <div><dt>Token renews by</dt><dd>{fmt(status.expires_at)}{left !== null && ` (${left} days)`}</dd></div>
+              <div><dt>Token expires</dt><dd>{status.expires_at ? `${fmt(status.expires_at)} (${left} days, renewed automatically)` : "Never"}</dd></div>
             </dl>
           ) : (
             <p className="muted small">Not connected yet. Follow the steps and paste your token below.</p>

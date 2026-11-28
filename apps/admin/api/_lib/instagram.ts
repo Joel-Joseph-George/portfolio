@@ -1,17 +1,25 @@
 // Copies the latest Instagram posts into Supabase so the static portfolio
 // never depends on Instagram's (expiring) image links.
 //
-// Uses the Instagram API with Instagram Login (graph.instagram.com), which
-// works for Creator and Business accounts.
+// Accepts two kinds of token:
+//  - Instagram Login tokens ("IG…"): graph.instagram.com, expire after 60
+//    days, renewed here automatically.
+//  - Unified/Facebook Login tokens ("EAA…", e.g. a system-user token that
+//    never expires): graph.facebook.com, which needs the Instagram account ID
+//    in INSTAGRAM_USER_ID.
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 // Kept in sync with packages/shared by hand: Vercel bundles these functions
 // separately, so they don't import the workspace package.
 const INSTAGRAM_POST_LIMIT = 12;
 const MEDIA_BUCKET = "media";
 const TABLES = { instagramPosts: "instagram_posts", instagramAuth: "instagram_auth" } as const;
-import type { SupabaseClient } from "@supabase/supabase-js";
 
-const GRAPH = "https://graph.instagram.com";
+const IG_GRAPH = "https://graph.instagram.com";
+const FB_GRAPH = "https://graph.facebook.com/v21.0";
 const DAY = 24 * 60 * 60 * 1000;
+
+const isFacebookToken = (token: string) => token.startsWith("EAA");
 
 interface IgMedia {
   id: string;
@@ -59,6 +67,12 @@ async function getToken(db: SupabaseClient): Promise<{ token: string; refreshed:
   const token = data?.access_token ?? process.env.INSTAGRAM_ACCESS_TOKEN;
   if (!token) throw new Error("Instagram isn't connected yet. Paste an access token on the CMS Instagram page.");
 
+  // System-user (Facebook) tokens don't expire and can't be refreshed here.
+  if (isFacebookToken(token)) {
+    if (data?.expires_at) await db.from(TABLES.instagramAuth).update({ expires_at: null }).eq("id", 1);
+    return { token, refreshed: false };
+  }
+
   const expiresAt = data?.expires_at ? new Date(data.expires_at).getTime() : 0;
   const updatedAt = data?.updated_at ? new Date(data.updated_at).getTime() : 0;
   // Instagram only allows refreshing tokens that are at least a day old.
@@ -66,7 +80,7 @@ async function getToken(db: SupabaseClient): Promise<{ token: string; refreshed:
   if (!due) return { token, refreshed: false };
 
   const r = await igFetch<{ access_token: string; expires_in: number }>(
-    `${GRAPH}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
+    `${IG_GRAPH}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
   );
   const { error: saveError } = await db.from(TABLES.instagramAuth).upsert({
     id: 1,
@@ -97,8 +111,16 @@ async function runSync(db: SupabaseClient): Promise<SyncResult> {
   const { token, refreshed } = await getToken(db);
 
   const fields = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}";
+  let mediaUrl: string;
+  if (isFacebookToken(token)) {
+    const igUserId = process.env.INSTAGRAM_USER_ID;
+    if (!igUserId) throw new Error("This token needs INSTAGRAM_USER_ID (your Instagram account ID) set in Vercel.");
+    mediaUrl = `${FB_GRAPH}/${encodeURIComponent(igUserId)}/media`;
+  } else {
+    mediaUrl = `${IG_GRAPH}/me/media`;
+  }
   const feed = await igFetch<{ data: IgMedia[] }>(
-    `${GRAPH}/me/media?fields=${encodeURIComponent(fields)}&limit=${INSTAGRAM_POST_LIMIT}&access_token=${encodeURIComponent(token)}`,
+    `${mediaUrl}?fields=${encodeURIComponent(fields)}&limit=${INSTAGRAM_POST_LIMIT}&access_token=${encodeURIComponent(token)}`,
   );
   const latest = feed.data.filter((m) => imageFor(m)).slice(0, INSTAGRAM_POST_LIMIT);
 
