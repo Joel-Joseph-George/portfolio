@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# esbuild (Vite/Astro) and sharp (Astro images) need their install scripts.
+allowBuilds:
+  esbuild: true
+  sharp: true

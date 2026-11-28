@@ -1,0 +1,28 @@
+---
+import type { Experience } from "@portfolio/shared";
+
+interface Props {
+  id: string;
+  title: string;
+  eyebrow?: string;
+  items: Experience[];
+}
+const { id, title, eyebrow, items } = Astro.props;
+---
+<section class="sec" id={id}>
+  <div class="wrap">
+    <div class="sec-head"><h2>{title}</h2>{eyebrow && <span class="eyebrow">{eyebrow}</span>}</div>
+    <ol class="timeline">
+      {items.map((x) => (
+        <li class="tl">
+          <span class="year">{x.period}</span>
+          <div>
+            <h4>{x.title}</h4>
+            <p class="org">{[x.org, x.location].filter(Boolean).join(" · ")}</p>
+            {x.summary && <p>{x.summary}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

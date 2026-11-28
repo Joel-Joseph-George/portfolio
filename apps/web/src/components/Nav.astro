@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  shortName: string;
+  sections: { id: string; label: string }[];
+}
+const { shortName, sections } = Astro.props;
+---
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#top">{shortName}</a>
+    <ul class="links" id="links">
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+    </ul>
+    <div class="tools">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch colour theme"><Icon name="moon" /></button>
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById("themeBtn")?.addEventListener("click", () => {
+    const current =
+      root.getAttribute("data-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  });
+
+  const menuBtn = document.getElementById("menuBtn");
+  const links = document.getElementById("links");
+  const setOpen = (open: boolean) => {
+    links?.classList.toggle("open", open);
+    menuBtn?.setAttribute("aria-expanded", String(open));
+  };
+  menuBtn?.addEventListener("click", () => setOpen(!links?.classList.contains("open")));
+  links?.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).tagName === "A") setOpen(false);
+  });
+</script>

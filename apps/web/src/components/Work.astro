@@ -1,0 +1,84 @@
+---
+import type { Project } from "@portfolio/shared";
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const featured = projects.find((p) => p.featured);
+const rest = projects.filter((p) => p !== featured);
+
+const statusLabel: Record<Project["status"], string> = {
+  live: "Live",
+  paused: "Paused",
+  archived: "Archived",
+  "in-progress": "In progress",
+};
+const statusClass = (s: Project["status"]) => (s === "live" ? "live" : s === "paused" ? "paused" : "");
+const years = projects.map((p) => p.period.match(/\d{4}/g) ?? []).flat().map(Number);
+const range = years.length ? `${Math.min(...years)} – ${Math.max(...years, new Date().getFullYear())}` : "";
+const isExternal = (u: string) => /^https?:\/\//.test(u);
+---
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="sec-head"><h2>Selected work</h2><span class="eyebrow">{range}</span></div>
+
+    {featured && (
+      <article class={`feature${featured.slug === "convert-it" ? "" : " solo"}`}>
+        <div>
+          <div class="tagrow">
+            <span class={`tag ${statusClass(featured.status)}`}>{statusLabel[featured.status]}</span>
+            {featured.role && <span class="tag">{featured.role}</span>}
+          </div>
+          <h3>{featured.title}</h3>
+          <p>{featured.summary}</p>
+          {featured.metrics.length > 0 && (
+            <dl class="stats">
+              {featured.metrics.slice(0, 3).map((m) => <div><dt>{m.value}</dt><dd>{m.label}</dd></div>)}
+            </dl>
+          )}
+          <div class="row-links">
+            {featured.links.map((l) => (
+              <a href={l.url} {...(isExternal(l.url) ? { target: "_blank", rel: "noopener" } : {})}>{l.label} ↗</a>
+            ))}
+          </div>
+        </div>
+        {featured.slug === "convert-it" && (
+        <div class="shot" aria-hidden="true">
+          <div class="shot-bar"><i /><i /><i /><span>{featured.links[0]?.url.replace(/^https?:\/\//, "") ?? featured.slug}</span></div>
+          <div class="shot-body">
+            <div class="drop">Drop a file to convert</div>
+            <div class="tool"><b>HEIC → JPG</b><span class="badge local">● In your browser</span></div>
+            <div class="tool"><b>PDF → Word</b><span class="badge server">○ Server · best effort</span></div>
+            <div class="tool"><b>Chat with PDF</b><span class="badge local">● Search on device</span></div>
+          </div>
+        </div>
+        )}
+      </article>
+    )}
+
+    <ul class="plist">
+      {rest.map((p) => (
+        <li class="prow">
+          <span class="year">{p.period}</span>
+          <div>
+            <h3>{p.links[0] ? <a href={p.links[0].url} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
+            <p class="role">
+              {p.role}
+              {p.status !== "live" && <> · <span class={`tag ${statusClass(p.status)}`}>{statusLabel[p.status]}</span></>}
+            </p>
+            <p class="desc">{p.summary}</p>
+          </div>
+          <div class="stack">
+            {p.stack.join(" · ")}
+            {p.links.length > 0 && (
+              <div class="row-links">
+                {p.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

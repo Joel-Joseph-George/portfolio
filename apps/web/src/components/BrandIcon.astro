@@ -1,0 +1,13 @@
+---
+import { brandIcon } from "../lib/icons";
+
+interface Props {
+  slug: "github" | "linkedin" | string;
+}
+// LinkedIn isn't in Simple Icons (brand request), so it's drawn here.
+const LINKEDIN =
+  "M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.83v1.54h.06c.53-1.01 1.84-2.08 3.79-2.08 4.05 0 4.8 2.67 4.8 6.13V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4z";
+const { slug } = Astro.props;
+const path = slug === "linkedin" ? LINKEDIN : brandIcon(slug)?.path;
+---
+{path && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={path} /></svg>}

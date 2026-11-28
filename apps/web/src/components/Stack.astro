@@ -1,0 +1,35 @@
+---
+import type { SkillGroup } from "@portfolio/shared";
+import Icon from "./Icon.astro";
+import { brandIcon } from "../lib/icons";
+
+interface Props {
+  groups: SkillGroup[];
+}
+const { groups } = Astro.props;
+---
+<section class="sec" id="stack">
+  <div class="wrap">
+    <div class="sec-head"><h2>Stack</h2><span class="eyebrow">What I use day to day</span></div>
+    <div class="sgrid">
+      {groups.map((g) => (
+        <div class="sbox">
+          <h5><Icon name={g.icon} />{g.name}</h5>
+          <ul>
+            {g.items.map((s) => {
+              const logo = brandIcon(s.icon);
+              return (
+                <li>
+                  <span class="chip" style={s.color ? `--c:${s.color}` : undefined}>
+                    {logo ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo.path} /></svg> : s.short || s.name.slice(0, 2)}
+                  </span>
+                  {s.name}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

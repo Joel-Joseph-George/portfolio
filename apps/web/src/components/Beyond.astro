@@ -1,0 +1,92 @@
+---
+import type { InstagramPost, Photo, Showcase } from "@portfolio/shared";
+import Icon from "./Icon.astro";
+import { instagramHandle, mediaUrl } from "../lib/content";
+
+interface Props {
+  intro: string;
+  photos: Photo[];
+  showcase: Showcase[];
+  /** Photography account if set, otherwise the personal one. */
+  instagramUrl: string | null;
+  isPhotographyAccount: boolean;
+  /** Latest posts copied from Instagram by the daily sync. */
+  instagram: InstagramPost[];
+}
+const { intro, photos, showcase, instagramUrl, isPhotographyAccount, instagram } = Astro.props;
+const feed = instagram.map((p) => ({ ...p, src: mediaUrl(p.image_path) })).filter((p) => p.src);
+const handle = instagramHandle(instagramUrl);
+const shown = photos.map((p) => ({ ...p, src: mediaUrl(p.storage_path) })).filter((p) => p.src);
+---
+<section class="sec" id="beyond">
+  <div class="wrap">
+    <div class="sec-head"><h2>Beyond code</h2><span class="eyebrow">Photography · video · design</span></div>
+    {intro && <p class="intro">{intro}</p>}
+
+    {shown.length > 0 && (
+      <div class="photos">
+        {shown.map((p, i) => (
+          <figure class={`ph ${p.layout === "normal" ? "" : p.layout}`} data-cap={p.caption || undefined} style="margin:0">
+            <img
+              src={p.src!}
+              alt={p.alt || p.caption || "Photograph"}
+              loading={i < 2 ? "eager" : "lazy"}
+              decoding="async"
+              width={p.width ?? undefined}
+              height={p.height ?? undefined}
+            />
+          </figure>
+        ))}
+      </div>
+    )}
+
+    {feed.length > 0 && (
+      <div class="ig-feed">
+        <div class="ig-head">
+          <h3>Latest on Instagram</h3>
+          {handle && instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener">{handle} ↗</a>}
+        </div>
+        <ul class="ig-grid">
+          {feed.map((p, i) => (
+            <li>
+              <a href={p.permalink} target="_blank" rel="noopener" aria-label={p.media_type === "VIDEO" ? "Watch reel on Instagram" : "View post on Instagram"}>
+                <img
+                  src={p.src!}
+                  alt={p.caption ? p.caption.split("\n")[0]!.slice(0, 120) : "Instagram post"}
+                  loading={i < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                {p.media_type === "VIDEO" && <span class="ig-play" aria-hidden="true">▶</span>}
+                {p.media_type === "CAROUSEL_ALBUM" && <span class="ig-album" aria-hidden="true">▦</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {showcase.length > 0 && (
+      <div class="crafts">
+        {showcase.map((s) => {
+          const Tag = s.url ? "a" : "div";
+          return (
+            <Tag class="craft" {...(s.url ? { href: s.url, target: "_blank", rel: "noopener" } : {})}>
+              <span class="craft-thumb"><Icon name={s.kind} /></span>
+              <span><b>{s.title}</b><span>{s.subtitle}</span></span>
+            </Tag>
+          );
+        })}
+      </div>
+    )}
+
+    {/* The feed heading already links the account; show this only without a feed. */}
+    {instagramUrl && feed.length === 0 && (
+      <p class="more">
+        <a class="ico" href={instagramUrl} target="_blank" rel="noopener">
+          <Icon name={isPhotographyAccount ? "camera" : "instagram"} />
+          {handle ? `${handle} on Instagram` : isPhotographyAccount ? "Photography & video on Instagram" : "More on Instagram"}
+        </a>
+      </p>
+    )}
+  </div>
+</section>

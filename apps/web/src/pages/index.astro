@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Work from "../components/Work.astro";
+import Experience from "../components/Experience.astro";
+import Stack from "../components/Stack.astro";
+import Beyond from "../components/Beyond.astro";
+import Contact from "../components/Contact.astro";
+import { getContent } from "../lib/content";
+
+const c = await getContent();
+const p = c.profile;
+
+const jobs = c.experience.filter((x) => x.kind === "job");
+const education = c.experience.filter((x) => x.kind === "education");
+
+const hasBeyond = c.photos.length > 0 || c.instagram.length > 0 || c.showcase.length > 0 || !!p.beyond_intro;
+const sections = [
+  { id: "work", label: "Work", show: c.projects.length > 0 },
+  { id: "experience", label: "Experience", show: jobs.length > 0 },
+  { id: "education", label: "Education", show: education.length > 0 },
+  { id: "stack", label: "Stack", show: c.skillGroups.length > 0 },
+  { id: "beyond", label: "Beyond code", show: hasBeyond },
+  { id: "contact", label: "Contact", show: true },
+].filter((s) => s.show);
+
+const plainHeadline = p.headline.replaceAll("*", "");
+---
+<Base title={`${p.name} · ${p.role}`} description={plainHeadline}>
+  <Nav shortName={p.short_name} sections={sections} />
+  <main id="top">
+    <Hero profile={p} />
+    {c.projects.length > 0 && <Work projects={c.projects} />}
+    {jobs.length > 0 && <Experience id="experience" title="Experience" eyebrow="Where I've worked" items={jobs} />}
+    {education.length > 0 && <Experience id="education" title="Education" items={education} />}
+    {c.skillGroups.length > 0 && <Stack groups={c.skillGroups} />}
+    {hasBeyond && (
+      <Beyond
+        intro={p.beyond_intro}
+        photos={c.photos}
+        showcase={c.showcase}
+        instagramUrl={p.photography_instagram_url || p.instagram_url}
+        isPhotographyAccount={Boolean(p.photography_instagram_url)}
+        instagram={c.instagram}
+      />
+    )}
+    <Contact profile={p} />
+  </main>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><span>Built with Astro · content from Supabase</span></div></footer>
+</Base>

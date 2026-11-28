@@ -1,0 +1,57 @@
+---
+import type { Profile } from "@portfolio/shared";
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import { mediaUrl } from "../lib/content";
+
+interface Props {
+  profile: Profile;
+}
+const { profile: p } = Astro.props;
+const cv = mediaUrl(p.cv_path);
+---
+<section class="sec contact" id="contact">
+  <div class="wrap">
+    <span class="eyebrow">Contact</span>
+    <h2>{p.contact_heading || "Get in touch"}</h2>
+    <div class="email-row">
+      <a class="email" id="email" href={`mailto:${p.email}`}>{p.email}</a>
+      <button class="btn" id="copyBtn" type="button">Copy email</button>
+    </div>
+    <div class="socials">
+      {p.github_url && <a class="ico" href={p.github_url} target="_blank" rel="noopener"><BrandIcon slug="github" />GitHub</a>}
+      {p.linkedin_url && <a class="ico" href={p.linkedin_url} target="_blank" rel="noopener"><BrandIcon slug="linkedin" />LinkedIn</a>}
+      {p.instagram_url && <a class="ico" href={p.instagram_url} target="_blank" rel="noopener"><Icon name="instagram" />Instagram</a>}
+      {p.photography_instagram_url && (
+        <a class="ico" href={p.photography_instagram_url} target="_blank" rel="noopener"><Icon name="camera" />Photography</a>
+      )}
+      {cv && <a class="ico" href={cv} target="_blank" rel="noopener"><Icon name="download" />Download CV</a>}
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+  const toast = document.getElementById("toast")!;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const show = (msg: string) => {
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => (toast.hidden = true), 1800);
+  };
+  document.getElementById("copyBtn")?.addEventListener("click", async () => {
+    const email = document.getElementById("email")!;
+    try {
+      await navigator.clipboard.writeText(email.textContent ?? "");
+      show("Email copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(email);
+      const sel = getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      show("Selected, press ⌘C to copy");
+    }
+  });
+</script>

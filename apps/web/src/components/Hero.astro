@@ -1,0 +1,115 @@
+---
+import type { Profile } from "@portfolio/shared";
+import BrandIcon from "./BrandIcon.astro";
+import { inline, mediaUrl } from "../lib/content";
+
+interface Props {
+  profile: Profile;
+}
+const { profile: p } = Astro.props;
+const portrait = mediaUrl(p.portrait_path);
+const cv = mediaUrl(p.cv_path);
+
+// Large screens: the slideshow photos, or the profile picture if none are set.
+const slides = p.hero_paths.map((path) => mediaUrl(path)).filter((u): u is string => Boolean(u));
+if (slides.length === 0 && portrait) slides.push(portrait);
+const hasPhoto = slides.length > 0;
+
+const words = p.name.trim().split(/\s+/);
+const initials = `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length - 1]?.[0] ?? "" : ""}`;
+---
+<section class={`hero${hasPhoto ? " has-photo" : ""}`}>
+  <div class="wrap hero-grid">
+    <div>
+      {p.status_text && (
+        <div class="status">{p.open_to_work && <span class="dot" />}{p.status_text}</div>
+      )}
+      <h1 set:html={inline(p.headline)} />
+      <p class="lede" set:html={inline(p.intro)} />
+      <div class="ctas">
+        <a class="btn primary" href="#work">See selected work</a>
+        {cv && <a class="btn" href={cv} target="_blank" rel="noopener">Download CV</a>}
+        {p.github_url && (
+          <a class="text-link ico" href={p.github_url} target="_blank" rel="noopener"><BrandIcon slug="github" />GitHub</a>
+        )}
+        {p.linkedin_url && (
+          <a class="text-link ico" href={p.linkedin_url} target="_blank" rel="noopener"><BrandIcon slug="linkedin" />LinkedIn</a>
+        )}
+      </div>
+    </div>
+
+    <div class="portrait">
+      <!-- Phones: small round profile picture. -->
+      <div class="portrait-img pfp">
+        {portrait ? (
+          <img src={portrait} alt={`Portrait of ${p.name}`} width="112" height="112" loading="lazy" decoding="async" />
+        ) : (
+          <span aria-hidden="true">{initials}</span>
+        )}
+      </div>
+
+      <!-- Tablet and desktop: slideshow with slow crossfade. -->
+      <div class="portrait-img slides" data-slides={slides.length}>
+        {hasPhoto ? (
+          slides.map((src, i) => (
+            <img
+              src={src}
+              alt={i === 0 ? `Photo of ${p.name}` : ""}
+              aria-hidden={i === 0 ? undefined : "true"}
+              class={i === 0 ? "active" : undefined}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              {...(i === 0 ? { fetchpriority: "high" } : {})}
+            />
+          ))
+        ) : (
+          <span aria-hidden="true">{initials}</span>
+        )}
+        {slides.length > 1 && (
+          <div class="slide-dots" role="group" aria-label="Choose photo">
+            {slides.map((_, i) => (
+              <button type="button" class={i === 0 ? "on" : undefined} aria-label={`Photo ${i + 1} of ${slides.length}`} data-i={i} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="portrait-meta">
+        {p.location && <b>{p.location}</b>}
+        {p.location && p.timezone && <br />}
+        {p.timezone && <span>{p.timezone}</span>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Crossfade every few seconds. Stops for reduced-motion users and while the tab is hidden.
+  const box = document.querySelector<HTMLElement>(".slides");
+  const imgs = box ? Array.from(box.querySelectorAll<HTMLImageElement>("img")) : [];
+  const dots = box ? Array.from(box.querySelectorAll<HTMLButtonElement>(".slide-dots button")) : [];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (box && imgs.length > 1) {
+    let index = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const show = (next: number) => {
+      index = (next + imgs.length) % imgs.length;
+      imgs.forEach((img, i) => img.classList.toggle("active", i === index));
+      dots.forEach((d, i) => d.classList.toggle("on", i === index));
+    };
+    const start = () => {
+      if (reduced) return;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!document.hidden) show(index + 1);
+      }, 5500);
+    };
+
+    // Only fetch the other photos when the slideshow is actually visible (not on phones).
+    if (getComputedStyle(box).display !== "none") imgs.slice(1).forEach((img) => (img.loading = "eager"));
+    dots.forEach((d) => d.addEventListener("click", () => { show(Number(d.dataset.i)); start(); }));
+    start();
+  }
+</script>
