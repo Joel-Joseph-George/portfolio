@@ -1,7 +1,7 @@
 // POST /api/instagram-sync — "Sync now" in the CMS. Admins only.
 // Pulls the latest posts and rebuilds the portfolio if anything changed.
-import { syncInstagram } from "./_lib/instagram";
-import { json, requireAdmin, serviceClient, triggerDeploy } from "./_lib/server";
+import { syncInstagram } from "./_lib/instagram.js";
+import { json, requireAdmin, serviceClient, triggerDeploy } from "./_lib/server.js";
 
 export async function POST(request: Request): Promise<Response> {
   const denied = await requireAdmin(request);

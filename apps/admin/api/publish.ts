@@ -2,7 +2,7 @@
 //
 // The Vercel deploy hook URL is a secret (anyone holding it can trigger
 // builds), so it lives here on the server, not in the browser bundle.
-import { json, requireAdmin, triggerDeploy } from "./_lib/server";
+import { json, requireAdmin, triggerDeploy } from "./_lib/server.js";
 
 export async function POST(request: Request): Promise<Response> {
   const denied = await requireAdmin(request);

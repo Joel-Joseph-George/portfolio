@@ -5,8 +5,8 @@
 // 3. Rebuilds the portfolio only if the feed changed.
 //
 // Hobby plans allow two daily cron jobs; this uses one.
-import { syncInstagram } from "./_lib/instagram";
-import { env, json, serviceClient, triggerDeploy } from "./_lib/server";
+import { syncInstagram } from "./_lib/instagram.js";
+import { env, json, serviceClient, triggerDeploy } from "./_lib/server.js";
 
 export async function GET(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
