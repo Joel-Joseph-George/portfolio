@@ -43,7 +43,7 @@ export const seedContent: SiteContent = {
         "An ad-free converter for images, PDFs, audio, video and documents. Most tools run in your browser through WebAssembly, so files never leave your device. Every tool is labelled with where it runs, and the server keeps no database and no logs.",
       stack: ["React", "Vite", "TypeScript", "WebAssembly", "FastAPI", "Playwright"],
       links: [
-        { label: "Open the app", url: "https://convert-it-web.vercel.app" },
+        { label: "Open the app", url: "https://convert-it.site" },
         { label: "Source", url: "https://github.com/Joel-Joseph-George/convert-it" },
       ],
       metrics: [
