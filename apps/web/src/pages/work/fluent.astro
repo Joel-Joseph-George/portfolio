@@ -114,7 +114,7 @@ const themes: { title: string; repos: string; text: string; prs: PR[] }[] = [
                 <p>{t.text}</p>
                 <ul class="prs" aria-label="Pull requests">
                   {t.prs.map((pr) => (
-                    <li><a href={prUrl(pr)} target="_blank" rel="noopener" title={`fluent-${pr[0]}#${pr[1]}`}>{pr[2]} ↗</a></li>
+                    <li><a href={prUrl(pr)} target="_blank" rel="noopener">{pr[2]} ↗</a></li>
                   ))}
                 </ul>
               </div>
