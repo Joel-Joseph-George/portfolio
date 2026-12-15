@@ -386,9 +386,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .ktools { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ktools li { display: flex; align-items: center; gap: 10px; font-size: .92rem; }
 
-/* Footer: location and the date the site was last published. */
-footer .status { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-footer .status b { color: var(--fg); font-weight: 400; }
+/* Footer: location and the local time there. */
+
+footer .where { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+footer .where b { color: var(--fg); font-weight: 400; }
 
 /* Stack and creative toolkit: one row per group, the group name on the left and its tools flowing
    beside it with their icons. Rows always line up, so there are no ragged gaps between boxes. */
