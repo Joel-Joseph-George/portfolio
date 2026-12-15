@@ -18,6 +18,10 @@ const statusClass = (s: Project["status"]) => (s === "live" ? "live" : s === "pa
 const years = projects.map((p) => p.period.match(/\d{4}/g) ?? []).flat().map(Number);
 const range = years.length ? `${Math.min(...years)} – ${Math.max(...years, new Date().getFullYear())}` : "";
 const isExternal = (u: string) => /^https?:\/\//.test(u);
+const ext = (u: string) => (isExternal(u) ? { target: "_blank", rel: "noopener" } : {});
+const arrow = (u: string) => (isExternal(u) ? "↗" : "→");
+// The poster opens the case study when there is one, otherwise the first link.
+const posterHref = featured ? (featured.links.find((l) => !isExternal(l.url)) ?? featured.links[0])?.url ?? "#" : "#";
 ---
 <section class="sec" id="work">
   <div class="wrap">
@@ -39,12 +43,12 @@ const isExternal = (u: string) => /^https?:\/\//.test(u);
           )}
           <div class="row-links">
             {featured.links.map((l) => (
-              <a href={l.url} {...(isExternal(l.url) ? { target: "_blank", rel: "noopener" } : {})}>{l.label} ↗</a>
+              <a href={l.url} {...ext(l.url)}>{l.label} {arrow(l.url)}</a>
             ))}
           </div>
         </div>
         {featured.slug === "convert-it" && (
-        <a class="shot" href={featured.links[0]?.url ?? "#"} target="_blank" rel="noopener">
+        <a class="shot" href={posterHref} {...ext(posterHref)}>
           {/* Wide screens get the 16:9 poster, phones the 9:16 one: both show the app on a laptop and a phone. */}
           <picture>
             <source media="(max-width: 899px)" srcset="/work/convert-it-poster-9x16.webp" width="720" height="1280" />
@@ -61,7 +65,7 @@ const isExternal = (u: string) => /^https?:\/\//.test(u);
         <li class="prow">
           <span class="year">{p.period}</span>
           <div>
-            <h3>{p.links[0] ? <a href={p.links[0].url} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
+            <h3>{p.links[0] ? <a href={p.links[0].url} {...ext(p.links[0].url)}>{p.title}</a> : p.title}</h3>
             <p class="role">
               {p.role}
               {p.status !== "live" && <> · <span class={`tag ${statusClass(p.status)}`}>{statusLabel[p.status]}</span></>}
@@ -72,7 +76,7 @@ const isExternal = (u: string) => /^https?:\/\//.test(u);
             {p.stack.join(" · ")}
             {p.links.length > 0 && (
               <div class="row-links">
-                {p.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+                {p.links.map((l) => <a href={l.url} {...ext(l.url)}>{l.label} {arrow(l.url)}</a>)}
               </div>
             )}
           </div>

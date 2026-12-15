@@ -4,14 +4,17 @@ import Icon from "./Icon.astro";
 interface Props {
   shortName: string;
   sections: { id: string; label: string }[];
+  /** On pages other than home, section links point back to the home page. */
+  home?: boolean;
 }
-const { shortName, sections } = Astro.props;
+const { shortName, sections, home = false } = Astro.props;
+const base = home ? "/" : "";
 ---
 <header class="nav">
   <div class="wrap">
-    <a class="mark" href="#top">{shortName}</a>
+    <a class="mark" href={home ? "/" : "#top"}>{shortName}</a>
     <ul class="links" id="links">
-      {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+      {sections.map((s) => <li><a href={`${base}#${s.id}`}>{s.label}</a></li>)}
     </ul>
     <div class="tools">
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch colour theme"><Icon name="moon" /></button>
