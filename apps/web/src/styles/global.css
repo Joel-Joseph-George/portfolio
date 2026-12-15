@@ -154,16 +154,16 @@ h3 { font: 400 clamp(1.3rem, 2vw, 1.55rem)/1.2 var(--display); letter-spacing: -
 .timeline { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
 .tl { display: grid; grid-template-columns: 1fr; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--line); }
 @media (min-width: 720px) { .tl { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 32px; } }
-.tl h4 { font: 500 .98rem/1.4 var(--body); margin: 0; }
+.tl h3 { font: 500 .98rem/1.4 var(--body); letter-spacing: 0; margin: 0; }
 .tl .org { color: var(--muted); font-size: .92rem; margin: 2px 0 8px; }
 .tl p { margin: 0; color: var(--muted); font-size: .95rem; max-width: 36rem; }
-.tl.pivot h4 { font-family: var(--display); font-weight: 400; font-size: 1.1rem; font-style: italic; }
+.tl.pivot h3 { font-family: var(--display); font-weight: 400; font-size: 1.1rem; font-style: italic; }
 
 /* Stack: quiet cards, tinted icon chips */
 .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; align-items: start; }
 .sbox { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); }
-.sbox h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.sbox h5 svg { width: 14px; height: 14px; color: var(--accent); }
+.sbox h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sbox h3 svg { width: 14px; height: 14px; color: var(--accent); }
 .sbox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sbox li { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
 .chip { --c: var(--fg); width: 24px; height: 24px; border-radius: 6px; flex: none; display: grid; place-items: center; font: 600 .58rem/1 var(--mono); letter-spacing: .02em; color: var(--c); background: color-mix(in srgb, var(--c) var(--tint), transparent); border: 1px solid color-mix(in srgb, var(--c) 24%, transparent); }
@@ -385,3 +385,17 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .ktop p { margin: 2px 0 0; font-size: .84rem; color: var(--muted); }
 .ktools { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ktools li { display: flex; align-items: center; gap: 10px; font-size: .92rem; }
+
+/* Accessibility: letter chips (no brand logo) use the text colour so the letters stay readable,
+   and the slideshow dots get a 24px tap target around the small visible dot. */
+.chip.t { color: var(--fg); }
+.slide-dots { gap: 0; padding: 0 4px; }
+.slide-dots button { width: 24px; height: 24px; background: none; display: grid; place-items: center; }
+.slide-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .5); transition: width .3s ease, background .3s ease; }
+.slide-dots button.on { width: 30px; background: none; }
+.slide-dots button.on::before { width: 18px; background: #fff; }
+
+/* Footer sign-off and back-to-top link. */
+footer .end { display: flex; gap: 18px; }
+footer .end a { color: var(--muted); text-decoration: none; }
+footer .end a:hover { color: var(--fg); }
