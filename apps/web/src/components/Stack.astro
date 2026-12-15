@@ -11,11 +11,11 @@ const { groups } = Astro.props;
 <section class="sec" id="stack">
   <div class="wrap">
     <div class="sec-head"><h2>Stack</h2><span class="eyebrow">What I use day to day</span></div>
-    <ul class="srows">
+    <div class="sgrid">
       {groups.map((g) => (
-        <li>
+        <div class="sbox">
           <h3><Icon name={g.icon} />{g.name}</h3>
-          <ul class="sitems">
+          <ul>
             {g.items.map((s) => {
               const logo = brandIcon(s.icon);
               return (
@@ -28,8 +28,8 @@ const { groups } = Astro.props;
               );
             })}
           </ul>
-        </li>
+        </div>
       ))}
-    </ul>
+    </div>
   </div>
 </section>

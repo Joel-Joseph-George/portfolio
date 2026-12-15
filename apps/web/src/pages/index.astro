@@ -50,20 +50,6 @@ const plainHeadline = p.headline.replaceAll("*", "");
     )}
     <Contact profile={p} />
   </main>
-  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><span class="where">{p.location && <span>{p.location}</span>}{p.timezone && <span><b data-clock={p.timezone}></b> {p.timezone.split("·")[0]?.trim()}</span>}</span></div></footer>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><span class="end"><span>Measured twice, shipped once.</span><a href="#top">Back to top ↑</a></span></div></footer>
 </Base>
 
-<script>
-  // Local time in the footer, from the CMS time zone such as "IST · UTC+5:30".
-  const clock = document.querySelector<HTMLElement>("[data-clock]");
-  const m = clock?.dataset.clock?.match(/UTC([+-])(\d{1,2})(?::(\d{2}))?/);
-  if (clock && m) {
-    const offset = (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0));
-    const tick = () => {
-      const t = new Date(Date.now() + offset * 60000);
-      clock.textContent = `${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
-    };
-    tick();
-    setInterval(tick, 30000);
-  }
-</script>

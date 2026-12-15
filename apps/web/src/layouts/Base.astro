@@ -1,10 +1,4 @@
 ---
-// Fonts ship with the site (Fontsource variable fonts, Latin only), so there are no third-party requests.
-// Only the Latin files are declared: the packages' own CSS lists every language subset and triples the CSS.
-import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url";
-import interTightItalic from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-italic.woff2?url";
-import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import jetbrainsMono from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
@@ -12,14 +6,6 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
-const face = (family: string, url: string, style = "normal") =>
-  `@font-face{font-family:"${family}";font-style:${style};font-display:swap;font-weight:100 900;src:url(${url}) format("woff2-variations")}`;
-const fontCss = [
-  face("Inter Tight Variable", interTight),
-  face("Inter Tight Variable", interTightItalic, "italic"),
-  face("Inter Variable", inter),
-  face("JetBrains Mono Variable", jetbrainsMono),
-].join("");
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 <!doctype html>
@@ -36,9 +22,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#100f15" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={interTight} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
-    <style is:inline set:html={fontCss}></style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
     <!-- Apply the saved theme before first paint to avoid a flash. -->
     <script is:inline>
       try {

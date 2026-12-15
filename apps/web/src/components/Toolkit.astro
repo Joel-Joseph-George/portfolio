@@ -9,11 +9,17 @@ interface Props {
 const { groups } = Astro.props;
 ---
 <div class="kit-head"><h3>Creative toolkit</h3><span>What I edit and design with</span></div>
-<ul class="srows kit-rows">
+<div class="kit">
   {groups.map((g) => (
-    <li>
-      <h4><Icon name={g.icon} /><span>{g.name}{g.description && <small>{g.description}</small>}</span></h4>
-      <ul class="sitems">
+    <section class="kbox">
+      <div class="ktop">
+        <span class="kicon"><Icon name={g.icon} /></span>
+        <div>
+          <h4>{g.name}</h4>
+          {g.description && <p>{g.description}</p>}
+        </div>
+      </div>
+      <ul class="ktools">
         {g.items.map((s) => {
           const logo = brandIcon(s.icon);
           return (
@@ -26,6 +32,6 @@ const { groups } = Astro.props;
           );
         })}
       </ul>
-    </li>
+    </section>
   ))}
-</ul>
+</div>
