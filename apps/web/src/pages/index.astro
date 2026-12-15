@@ -27,6 +27,9 @@ const sections = [
   { id: "contact", label: "Contact", show: true },
 ].filter((s) => s.show);
 
+// The site is rebuilt on every publish, so the build date is when the content last changed.
+const updated = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 const plainHeadline = p.headline.replaceAll("*", "");
 ---
 <Base title={`${p.name} · ${p.role}`} description={plainHeadline}>
@@ -50,5 +53,5 @@ const plainHeadline = p.headline.replaceAll("*", "");
     )}
     <Contact profile={p} />
   </main>
-  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><span>Built with Astro · content from Supabase</span></div></footer>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><span class="status">{p.location && <span>{p.location}</span>}<span>Updated <b>{updated}</b></span></span></div></footer>
 </Base>
