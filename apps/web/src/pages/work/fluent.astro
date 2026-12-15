@@ -1,0 +1,384 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import { getContent } from "../../lib/content";
+
+const c = await getContent();
+const p = c.profile;
+
+const sections = [
+  { id: "work", label: "Work", show: c.projects.length > 0 },
+  { id: "experience", label: "Experience", show: c.experience.some((x) => x.kind === "job") },
+  { id: "contact", label: "Contact", show: true },
+].filter((s) => s.show);
+
+const site = "https://fluent.bible";
+const org = "https://github.com/eten-tech-foundation";
+const myPrs =
+  "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJoel-Joseph-George+org%3Aeten-tech-foundation";
+
+// A pull request: [repo without the "fluent-" prefix, number, title]. Everything here is public.
+type PR = [string, number, string];
+const prUrl = ([repo, n]: PR) => `${org}/fluent-${repo}/pull/${n}`;
+const prId = ([repo, n]: PR) => `${repo}#${n}`;
+
+const parts = [
+  { name: "Phone app", repo: "fluent-mobile", stack: "React Native · Expo · SQLite", text: "Records audio in the field and works offline.", themes: [["sync", "Data sync"], ["audio-sync", "Audio upload"]] },
+  { name: "API", repo: "fluent-api", stack: "Hono · Drizzle · Postgres", text: "Sign-in, projects, sync, audio, Bible text and resources.", themes: [["auth", "Sign-in"], ["sync", "Sync"], ["pericopes", "Pericopes"], ["resources", "YouVersion, Aquifer"]] },
+  { name: "Web app", repo: "fluent-web", stack: "React · TanStack · Vite", text: "Drafting, review and project management.", themes: [["pericopes", "Audio review"], ["players", "Players"], ["projects", "Projects"]] },
+  { name: "AI service", repo: "fluent-ai", stack: "FastAPI · SQLAlchemy · Gemini", text: "A separate Python service for AI features.", themes: [["ai", "AI services"]] },
+];
+
+const themes: { id: string; title: string; repos: string; text: string[]; key: PR[]; more?: PR[] }[] = [
+  {
+    id: "auth",
+    title: "Sign-in: Auth0 to Better Auth",
+    repos: "fluent-api · fluent-web",
+    text: [
+      "Moved sign-in for the API and the web app from Auth0 to Better Auth, a library that runs inside Fluent's own API. Then made it work for the phone app: the API recognises mobile clients, gives them long-lived sessions and Bearer tokens, and no longer lets an old cookie override the token. Along the way I fixed CORS and the forgot and reset password flows, and added sign-in to the Scalar API docs.",
+      "Later, when permissions moved to grants per organisation and project, I documented the model, limited a project's users to people with a grant on that project, and separated the role someone is acting in from their user record in the web app.",
+    ],
+    key: [
+      ["api", 157, "Migration: Auth0 to Better Auth"],
+      ["web", 268, "Migration: Auth0 to Better Auth, web changes"],
+      ["api", 170, "Better Auth for the mobile app: sessions, docs and tests"],
+      ["api", 174, "Fixes found while connecting the mobile app"],
+      ["api", 470, "Limit project users to project-pinned grants"],
+      ["web", 630, "Split the client-side active role off User"],
+    ],
+    more: [
+      ["api", 160, "Changes for the CORS error"],
+      ["api", 162, "Fix CORS error"],
+      ["api", 163, "Sign-in option in the Scalar API docs"],
+      ["api", 164, "Fix the forgot password flow"],
+      ["web", 273, "Fix the forgot password flow, web changes"],
+      ["api", 190, "Fix the password flow"],
+      ["api", 301, "Docs for the user-centric permissions"],
+      ["web", 603, "Hide unassigned org managers from project users"],
+    ],
+  },
+  {
+    id: "sync",
+    title: "Mobile data sync and offline",
+    repos: "fluent-api",
+    text: [
+      "Translators often record with no signal, so the phone app keeps its own copy of their projects in SQLite and syncs when it can. I shaped the API for that: language IDs the app can store as keys, who a chapter is assigned to and who peer-checks it so recordings are credited to the right person, update times so the app can tell when its copy is stale, and a bulk endpoint for Bible text.",
+      "I also changed the permission checks so that a database error returns an error instead of \"not found\". A sync client reads \"not found\" as \"deleted\" and clears its local data, so a brief outage could have wiped work on a phone.",
+    ],
+    key: [
+      ["api", 113, "Data the mobile database needs for sync"],
+      ["api", 130, "Project ID in the response for mobile sync"],
+      ["api", 500, "Return real errors from domain auth middlewares, not 404"],
+    ],
+  },
+  {
+    id: "pericopes",
+    title: "Pericope view and audio review with conflicts",
+    repos: "fluent-api · fluent-web",
+    text: [
+      "A pericope is a passage, such as a parable, that is translated and recorded as one piece. I added pericope sets from FCBH and FIA data to the database, APIs that list the sets and group a chapter into passages (following FCBH section numbers), a pericope set choice when creating a project, and the pericope view and navigation in the drafting screen.",
+      "When a verse or a passage has more than one recording, it is a conflict. The project manager sees an alert on the chapter, opens the audio review page, listens to each take, chooses the one to keep and marks the conflict resolved. The API stores the resolved state and checks who is allowed to resolve, and the web app follows the API's contract for passage-level recordings.",
+    ],
+    key: [
+      ["api", 205, "Pericope view"],
+      ["web", 323, "Pericope integration"],
+      ["api", 372, "Audio conflicts: resolved state and permissions"],
+      ["web", 553, "Audio review page"],
+      ["web", 609, "Pericope contract alignment and conflict resolution fixes"],
+    ],
+    more: [
+      ["api", 215, "Pericope set name and description in seed data"],
+      ["api", 217, "Group FCBH pericopes by section and pericope number"],
+      ["web", 338, "Fix pericope resource sync"],
+      ["web", 346, "Pericope QA suggestions and fixes"],
+      ["web", 516, "Audio conflict alert in the project manager view"],
+    ],
+  },
+  {
+    id: "audio-sync",
+    title: "Audio sync",
+    repos: "fluent-mobile · fluent-api",
+    text: [
+      "On the phone app, recordings saved on the device are uploaded to the API, which passes them on to object storage. On the API, I moved the queries for recorded takes into their own module so the verse audio code stays easy to follow.",
+    ],
+    key: [
+      ["mobile", 78, "Sync recorded audio to the web server"],
+      ["api", 461, "Verse audio refactor: a module for takes"],
+    ],
+  },
+  {
+    id: "players",
+    title: "Audio players",
+    repos: "fluent-web",
+    text: [
+      "A take player on the review page, and a stitched player for passages. It plays the verse recordings back to back as one track with a single seek bar, moves to the next verse by itself, and notes verses that are missing or in conflict. When a passage has both passage-level and verse-level recordings, the pericope view shows both. Guide resources also got audio for each step.",
+    ],
+    key: [
+      ["web", 586, "Audio pericope: stitched playback and conflict warnings"],
+      ["web", 622, "Stitched player alongside pericope takes"],
+    ],
+  },
+  {
+    id: "resources",
+    title: "YouVersion and Aquifer",
+    repos: "fluent-api · fluent-web",
+    text: [
+      "Translators read source texts and translation helps next to their draft. I added a YouVersion client and service to the API and moved the web app's YouVersion requests behind it, then did the same for Aquifer resources. In the resources panel: a scrollable row of resource types, translation questions that load ahead of time, \"used in these verses\" for translation words, and alignment for right-to-left text.",
+    ],
+    key: [
+      ["api", 338, "YouVersion API client and service"],
+      ["web", 493, "YouVersion requests through the backend"],
+      ["api", 331, "Aquifer resources API routes and services"],
+      ["web", 485, "Aquifer integration through the backend"],
+    ],
+    more: [
+      ["web", 289, "Scrollable chip row for resources"],
+      ["web", 303, "Translation questions resource"],
+      ["web", 308, "\"Used in these verses\" and guide audio"],
+    ],
+  },
+  {
+    id: "ai",
+    title: "AI services",
+    repos: "fluent-ai",
+    text: [
+      "fluent-ai is a separate Python service. I set up its database connection and first APIs, central error handling and security middleware, and a Gemini client that any route can use, with a test endpoint for admins.",
+    ],
+    key: [
+      ["ai", 10, "Database connection and first APIs"],
+      ["ai", 16, "Error handling in the API server"],
+      ["ai", 18, "Gemini integration"],
+    ],
+  },
+  {
+    id: "projects",
+    title: "Projects, translators and polish",
+    repos: "fluent-api · fluent-web",
+    text: [
+      "The everyday screens: the peer-check workflow and project statuses, chapter assignments with snapshots of the text (USFM converted to USJ) and their history, sorting projects and managing project users, the translator's project list, drafting view and dashboard filters, and one search box for languages and Bibles, including DBL, when creating a project.",
+      "Also database seeding for each environment, a tooltip system across the app, the privacy and terms pages, and fixes to dark mode, layout and scrolling.",
+    ],
+    key: [
+      ["api", 54, "Chapter assignment, snapshots, user and status history"],
+      ["api", 82, "Translator project listing, viewing and drafting"],
+      ["web", 467, "Combined language and Bible search in project creation"],
+      ["api", 279, "Database seeding for different environments"],
+    ],
+    more: [
+      ["api", 53, "Peer checker backend"],
+      ["api", 55, "Project list sort, backend"],
+      ["web", 179, "Project list sort"],
+      ["api", 59, "Project status logic"],
+      ["api", 62, "Project status migration"],
+      ["api", 64, "Adding project users"],
+      ["web", 190, "Adding project users"],
+      ["web", 191, "Project users in dark mode"],
+      ["web", 209, "Reload project users"],
+      ["api", 98, "Refactor of languages and translated verses"],
+      ["web", 204, "Translator project list view"],
+      ["web", 282, "Translator dashboard filters"],
+      ["web", 299, "Filter fixes"],
+      ["api", 313, "DBL Bibles in the create project dropdown"],
+      ["web", 488, "Clear button on target language"],
+      ["web", 491, "Sort target languages by name"],
+      ["web", 627, "Show the remove icon on hover"],
+      ["web", 642, "Hover-only delete icon and sticky table header"],
+      ["web", 118, "Progress bar fix"],
+      ["web", 243, "Progress bar only in draft mode"],
+      ["web", 119, "Tooltip styles"],
+      ["web", 142, "Tooltips across components"],
+      ["web", 146, "Tooltip on the project header title"],
+      ["web", 149, "Tooltips on project tiles"],
+      ["web", 155, "Privacy policy and terms of use"],
+      ["web", 165, "Legal pages in dark mode"],
+      ["web", 242, "Long statuses wrap into chips"],
+      ["web", 351, "Minor UI adjustments"],
+      ["web", 354, "Dark mode on the translation page"],
+      ["web", 360, "Drafting page layout"],
+      ["web", 362, "Smoother scrolling"],
+    ],
+  },
+];
+
+const timeline = [
+  { when: "Oct – Dec 2025", title: "First pull requests", text: "Tooltips, the progress bar and fixes in the web app." },
+  { when: "Jan – Mar 2026", title: "Project workflow", text: "Peer checking, project status, chapter assignments and the translator's views." },
+  { when: "Apr 2026", title: "Mobile sync and fluent-ai", text: "API changes for the phone app's offline copy, and the AI service's foundations." },
+  { when: "May – Jun 2026", title: "Better Auth", text: "Sign-in moved off Auth0 on the API, web and phone app. Gemini in fluent-ai, and audio upload from the phone." },
+  { when: "Jul 2026", title: "Pericope view", text: "Passages as well as verses, from the database to the drafting screen." },
+  { when: "Sep 2026", title: "Sources and helps", text: "YouVersion and Aquifer through the API, Bible search and per-environment seeding." },
+  { when: "Oct – Nov 2026", title: "Audio review", text: "Conflict handling, the review page, the stitched player and grant-based permissions." },
+];
+---
+<Base
+  title={`Fluent case study · ${p.name}`}
+  description="Fluent: an open-source, audio-first Bible translation suite. What I built on it as a software developer at Bridge Connectivity Solutions × ETEN."
+>
+  <Nav shortName={p.short_name} sections={sections} home />
+  <main id="top" class="cs">
+    <header class="cs-head wrap">
+      <a class="back" href="/#work">← Selected work</a>
+      <div class="tagrow">
+        <span class="tag live">Live</span>
+        <span class="tag">Open source</span>
+        <span class="tag">Bridge Connectivity Solutions × ETEN</span>
+      </div>
+      <h1>Fluent</h1>
+      <p class="lede">
+        An open-source, audio-first Bible translation suite. Translators record on a phone, often offline in the field,
+        and project managers review the recordings on the web. I work on it as a <strong>software developer</strong>,
+        mostly on the web app and the API, with some work on the AI service and the phone app.
+      </p>
+      <div class="ctas">
+        <a class="btn primary" href={site} target="_blank" rel="noopener">fluent.bible ↗</a>
+        <a class="btn" href={org} target="_blank" rel="noopener">Source ↗</a>
+        <a class="text-link" href={myPrs} target="_blank" rel="noopener">My merged pull requests ↗</a>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <ul class="parts" aria-label="The parts of Fluent I worked on">
+        {parts.map((x) => (
+          <li class="part">
+            <span class="repo">{x.repo}</span>
+            <h2>{x.name}</h2>
+            <p>{x.text}</p>
+            <p class="pstack">{x.stack}</p>
+            <div class="jumps">
+              {x.themes.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <section class="sec" id="built">
+      <div class="wrap">
+        <div class="sec-head"><h2>What I built</h2><span class="eyebrow">Linked to the public pull requests</span></div>
+        <ol class="themes">
+          {themes.map((t, i) => (
+            <li class="theme" id={t.id}>
+              <div class="t-side">
+                <span class="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{t.title}</h3>
+                <span class="repos">{t.repos}</span>
+              </div>
+              <div class="t-body">
+                {t.text.map((para) => <p>{para}</p>)}
+                <ul class="prs">
+                  {t.key.map((pr) => (
+                    <li><a href={prUrl(pr)} target="_blank" rel="noopener"><span class="pr-id">{prId(pr)}</span><span>{pr[2]}</span></a></li>
+                  ))}
+                </ul>
+                {t.more && (
+                  <details>
+                    <summary>More pull requests in this area</summary>
+                    <ul class="prs">
+                      {t.more.map((pr) => (
+                        <li><a href={prUrl(pr)} target="_blank" rel="noopener"><span class="pr-id">{prId(pr)}</span><span>{pr[2]}</span></a></li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="timeline">
+      <div class="wrap">
+        <div class="sec-head"><h2>Along the way</h2><span class="eyebrow">2025 – now</span></div>
+        <ol class="timeline">
+          {timeline.map((t) => (
+            <li class="tl">
+              <span class="year">{t.when}</span>
+              <div><h4>{t.title}</h4><p>{t.text}</p></div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="credit">
+          <h3>Role and credit</h3>
+          <p>
+            Fluent is built by a team at <strong>Bridge Connectivity Solutions</strong> with <strong>ETEN</strong>. I'm
+            one of its software developers. Like everyone on the team, I pick up issues, build them across whichever
+            repos they touch and open a pull request, which a reviewer on the team reviews and merges. Some of the work
+            above was done together with teammates.
+          </p>
+          <p>
+            Everything on this page is public: the repos are open source and each item links to its pull request.
+          </p>
+          <div class="row-links">
+            <a href={site} target="_blank" rel="noopener">fluent.bible ↗</a>
+            <a href={myPrs} target="_blank" rel="noopener">My merged pull requests ↗</a>
+            <a href="/#work">More work →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><a href="/">Back to the home page</a></div></footer>
+</Base>
+
+<style>
+  .cs-head { padding-block: clamp(28px, 5vw, 56px) clamp(24px, 3vw, 36px); }
+  .back { display: inline-block; font-size: .88rem; color: var(--muted); text-decoration: none; margin-bottom: 22px; }
+  .back:hover { color: var(--accent); }
+  .cs-head .lede { max-width: 40rem; }
+
+  /* The four parts of Fluent: a quick map that jumps to the themes below. */
+  .parts { list-style: none; margin: 0 0 clamp(40px, 6vw, 72px); padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1100px) { .parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .part { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .part h2 { font-size: clamp(1.1rem, 1.6vw, 1.25rem); }
+  .part p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .repo, .pstack, .repos { font: 400 .74rem/1.5 var(--mono); color: var(--muted); }
+  .repo { color: var(--accent); }
+  .part .pstack { font-size: .74rem; margin-top: 2px; }
+  .jumps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
+  .jumps a { font-size: .8rem; color: var(--fg); text-decoration: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+  .jumps a:hover { border-color: var(--accent); color: var(--accent); }
+  /* Phones: a compact 2 × 2 map (name, repo and jumps), so the story starts within a screen or so. */
+  @media (max-width: 599px) {
+    .part { padding: 14px; gap: 4px; }
+    .part p { display: none; }
+    .jumps { margin-top: 0; padding-top: 8px; }
+    .jumps a { font-size: .76rem; padding: 3px 8px; }
+  }
+
+  /* Themes: title and repos on the left, the story and its pull requests on the right. */
+  .themes { list-style: none; margin: 0; padding: 0; }
+  .theme { display: grid; grid-template-columns: 1fr; gap: 10px; padding-block: clamp(22px, 3vw, 32px); border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+  .theme:first-child { padding-top: 0; }
+  .theme:last-child { border-bottom: 0; padding-bottom: 0; }
+  @media (min-width: 820px) { .theme { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 40px; } }
+  .t-side { display: flex; flex-direction: column; gap: 6px; }
+  @media (min-width: 820px) { .t-side { position: sticky; top: 84px; align-self: start; } }
+  .num { font: 400 .78rem/1 var(--mono); color: var(--accent); }
+  .t-side h3 { font-size: clamp(1.15rem, 1.7vw, 1.35rem); margin: 0; }
+  .t-body { min-width: 0; max-width: 44rem; }
+  .t-body > p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+
+  .prs { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; }
+  /* Phones: the id runs inline before the title; wider screens give ids their own column. */
+  .prs a { display: block; padding: 7px 0; text-decoration: none; border-top: 1px dashed var(--line); font-size: .9rem; }
+  .prs .pr-id { margin-right: 10px; }
+  @media (min-width: 560px) { .prs a { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0 14px; } .prs .pr-id { margin-right: 0; } }
+  .prs a:hover span:last-child { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .pr-id { font: 400 .78rem/1.7 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  details { margin-top: 12px; }
+  summary { cursor: pointer; width: fit-content; font-size: .88rem; color: var(--accent); padding: 4px 0; }
+  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  details .prs { margin-top: 6px; }
+
+  .credit { margin-top: clamp(32px, 4vw, 48px); max-width: 44rem; }
+  .credit h3 { font-size: clamp(1.05rem, 1.5vw, 1.2rem); margin-bottom: 6px; }
+  .credit p { margin: 0 0 12px; color: var(--muted); font-size: .93rem; }
+  .credit strong { color: var(--fg); font-weight: 500; }
+  .credit .row-links { margin-top: 18px; }
+
+  footer a { color: var(--muted); text-underline-offset: 4px; }
+</style>
