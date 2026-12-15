@@ -65,9 +65,10 @@ export const seedContent: SiteContent = {
       role: "Bridge Connectivity Solutions × ETEN · web, API and AI services",
       period: "2025 – now",
       summary:
-        "An open-source, audio-first Bible translation suite. Translators record on a phone in the field, often offline, and project managers review on the web. I led the move from Auth0 to Better Auth, built mobile data sync, the audio pericope review flow with conflict handling, and the YouVersion and Aquifer integrations.",
+        "An open-source, audio-first Bible translation suite. Translators record on a phone in the field, often offline, and project managers review on the web. As a software developer on the team I built the move from Auth0 to Better Auth, mobile data sync, the pericope view and audio review with conflict handling, audio players, and the YouVersion and Aquifer integrations.",
       stack: ["Hono", "React", "TanStack Router", "FastAPI", "Gemini", "Postgres"],
       links: [
+        { label: "Case study", url: "/work/fluent" },
         { label: "Site", url: "https://fluent.bible" },
         { label: "Repos", url: "https://github.com/eten-tech-foundation" },
       ],
