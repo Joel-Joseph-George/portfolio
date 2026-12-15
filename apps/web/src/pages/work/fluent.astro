@@ -17,10 +17,11 @@ const org = "https://github.com/eten-tech-foundation";
 const myPrs =
   "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJoel-Joseph-George+org%3Aeten-tech-foundation";
 
-// A pull request: [repo without the "fluent-" prefix, number, title]. Everything here is public.
+// A few main pull requests per theme, shown by title: [repo without the "fluent-" prefix, number, title].
+// The full list is one click away under "My merged pull requests".
 type PR = [string, number, string];
 const prUrl = ([repo, n]: PR) => `${org}/fluent-${repo}/pull/${n}`;
-const prId = ([repo, n]: PR) => `${repo}#${n}`;
+const prId = ([repo, n]: PR) => `fluent-${repo}#${n}`;
 
 const parts = [
   { name: "Phone app", repo: "fluent-mobile", stack: "React Native · Expo · SQLite", text: "Records audio in the field and works offline.", themes: [["sync", "Data sync"], ["audio-sync", "Audio upload"]] },
@@ -29,7 +30,7 @@ const parts = [
   { name: "AI service", repo: "fluent-ai", stack: "FastAPI · SQLAlchemy · Gemini", text: "A separate Python service for AI features.", themes: [["ai", "AI services"]] },
 ];
 
-const themes: { id: string; title: string; repos: string; text: string[]; key: PR[]; more?: PR[] }[] = [
+const themes: { id: string; title: string; repos: string; text: string[]; key: PR[] }[] = [
   {
     id: "auth",
     title: "Sign-in: Auth0 to Better Auth",
@@ -40,21 +41,8 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
     ],
     key: [
       ["api", 157, "Migration: Auth0 to Better Auth"],
-      ["web", 268, "Migration: Auth0 to Better Auth, web changes"],
-      ["api", 170, "Better Auth for the mobile app: sessions, docs and tests"],
-      ["api", 174, "Fixes found while connecting the mobile app"],
-      ["api", 470, "Limit project users to project-pinned grants"],
-      ["web", 630, "Split the client-side active role off User"],
-    ],
-    more: [
-      ["api", 160, "Changes for the CORS error"],
-      ["api", 162, "Fix CORS error"],
-      ["api", 163, "Sign-in option in the Scalar API docs"],
-      ["api", 164, "Fix the forgot password flow"],
-      ["web", 273, "Fix the forgot password flow, web changes"],
-      ["api", 190, "Fix the password flow"],
-      ["api", 301, "Docs for the user-centric permissions"],
-      ["web", 603, "Hide unassigned org managers from project users"],
+      ["api", 170, "Better Auth for the mobile app"],
+      ["api", 470, "Project users limited to project grants"],
     ],
   },
   {
@@ -67,8 +55,7 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
     ],
     key: [
       ["api", 113, "Data the mobile database needs for sync"],
-      ["api", 130, "Project ID in the response for mobile sync"],
-      ["api", 500, "Return real errors from domain auth middlewares, not 404"],
+      ["api", 500, "Real errors instead of \"not found\""],
     ],
   },
   {
@@ -80,18 +67,9 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "When a verse or a passage has more than one recording, it is a conflict. The project manager sees an alert on the chapter, opens the audio review page, listens to each take, chooses the one to keep and marks the conflict resolved. The API stores the resolved state and checks who is allowed to resolve, and the web app follows the API's contract for passage-level recordings.",
     ],
     key: [
-      ["api", 205, "Pericope view"],
-      ["web", 323, "Pericope integration"],
-      ["api", 372, "Audio conflicts: resolved state and permissions"],
+      ["web", 323, "Pericope view in the drafting screen"],
+      ["api", 372, "Resolving audio conflicts"],
       ["web", 553, "Audio review page"],
-      ["web", 609, "Pericope contract alignment and conflict resolution fixes"],
-    ],
-    more: [
-      ["api", 215, "Pericope set name and description in seed data"],
-      ["api", 217, "Group FCBH pericopes by section and pericope number"],
-      ["web", 338, "Fix pericope resource sync"],
-      ["web", 346, "Pericope QA suggestions and fixes"],
-      ["web", 516, "Audio conflict alert in the project manager view"],
     ],
   },
   {
@@ -102,8 +80,7 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "On the phone app, recordings saved on the device are uploaded to the API, which passes them on to object storage. On the API, I moved the queries for recorded takes into their own module so the verse audio code stays easy to follow.",
     ],
     key: [
-      ["mobile", 78, "Sync recorded audio to the web server"],
-      ["api", 461, "Verse audio refactor: a module for takes"],
+      ["mobile", 78, "Uploading recordings from the phone"],
     ],
   },
   {
@@ -114,8 +91,8 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "A take player on the review page, and a stitched player for passages. It plays the verse recordings back to back as one track with a single seek bar, moves to the next verse by itself, and notes verses that are missing or in conflict. When a passage has both passage-level and verse-level recordings, the pericope view shows both. Guide resources also got audio for each step.",
     ],
     key: [
-      ["web", 586, "Audio pericope: stitched playback and conflict warnings"],
-      ["web", 622, "Stitched player alongside pericope takes"],
+      ["web", 586, "Stitched playback for passages"],
+      ["web", 622, "Passage and verse recordings side by side"],
     ],
   },
   {
@@ -126,15 +103,8 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "Translators read source texts and translation helps next to their draft. I added a YouVersion client and service to the API and moved the web app's YouVersion requests behind it, then did the same for Aquifer resources. In the resources panel: a scrollable row of resource types, translation questions that load ahead of time, \"used in these verses\" for translation words, and alignment for right-to-left text.",
     ],
     key: [
-      ["api", 338, "YouVersion API client and service"],
-      ["web", 493, "YouVersion requests through the backend"],
-      ["api", 331, "Aquifer resources API routes and services"],
-      ["web", 485, "Aquifer integration through the backend"],
-    ],
-    more: [
-      ["web", 289, "Scrollable chip row for resources"],
-      ["web", 303, "Translation questions resource"],
-      ["web", 308, "\"Used in these verses\" and guide audio"],
+      ["api", 338, "YouVersion client and service"],
+      ["api", 331, "Aquifer resources API"],
     ],
   },
   {
@@ -145,8 +115,7 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "fluent-ai is a separate Python service. I set up its database connection and first APIs, central error handling and security middleware, and a Gemini client that any route can use, with a test endpoint for admins.",
     ],
     key: [
-      ["ai", 10, "Database connection and first APIs"],
-      ["ai", 16, "Error handling in the API server"],
+      ["ai", 16, "Error handling and security"],
       ["ai", 18, "Gemini integration"],
     ],
   },
@@ -159,43 +128,9 @@ const themes: { id: string; title: string; repos: string; text: string[]; key: P
       "Also database seeding for each environment, a tooltip system across the app, the privacy and terms pages, and fixes to dark mode, layout and scrolling.",
     ],
     key: [
-      ["api", 54, "Chapter assignment, snapshots, user and status history"],
-      ["api", 82, "Translator project listing, viewing and drafting"],
-      ["web", 467, "Combined language and Bible search in project creation"],
-      ["api", 279, "Database seeding for different environments"],
-    ],
-    more: [
-      ["api", 53, "Peer checker backend"],
-      ["api", 55, "Project list sort, backend"],
-      ["web", 179, "Project list sort"],
-      ["api", 59, "Project status logic"],
-      ["api", 62, "Project status migration"],
-      ["api", 64, "Adding project users"],
-      ["web", 190, "Adding project users"],
-      ["web", 191, "Project users in dark mode"],
-      ["web", 209, "Reload project users"],
-      ["api", 98, "Refactor of languages and translated verses"],
-      ["web", 204, "Translator project list view"],
-      ["web", 282, "Translator dashboard filters"],
-      ["web", 299, "Filter fixes"],
-      ["api", 313, "DBL Bibles in the create project dropdown"],
-      ["web", 488, "Clear button on target language"],
-      ["web", 491, "Sort target languages by name"],
-      ["web", 627, "Show the remove icon on hover"],
-      ["web", 642, "Hover-only delete icon and sticky table header"],
-      ["web", 118, "Progress bar fix"],
-      ["web", 243, "Progress bar only in draft mode"],
-      ["web", 119, "Tooltip styles"],
-      ["web", 142, "Tooltips across components"],
-      ["web", 146, "Tooltip on the project header title"],
-      ["web", 149, "Tooltips on project tiles"],
-      ["web", 155, "Privacy policy and terms of use"],
-      ["web", 165, "Legal pages in dark mode"],
-      ["web", 242, "Long statuses wrap into chips"],
-      ["web", 351, "Minor UI adjustments"],
-      ["web", 354, "Dark mode on the translation page"],
-      ["web", 360, "Drafting page layout"],
-      ["web", 362, "Smoother scrolling"],
+      ["api", 54, "Chapter assignments, snapshots and history"],
+      ["web", 467, "Language and Bible search"],
+      ["api", 279, "Seeding for each environment"],
     ],
   },
 ];
@@ -254,7 +189,7 @@ const timeline = [
 
     <section class="sec" id="built">
       <div class="wrap">
-        <div class="sec-head"><h2>What I built</h2><span class="eyebrow">Linked to the public pull requests</span></div>
+        <div class="sec-head"><h2>What I built</h2><span class="eyebrow">Open source · public code</span></div>
         <ol class="themes">
           {themes.map((t, i) => (
             <li class="theme" id={t.id}>
@@ -265,21 +200,11 @@ const timeline = [
               </div>
               <div class="t-body">
                 {t.text.map((para) => <p>{para}</p>)}
-                <ul class="prs">
+                <ul class="prs" aria-label="Pull requests">
                   {t.key.map((pr) => (
-                    <li><a href={prUrl(pr)} target="_blank" rel="noopener"><span class="pr-id">{prId(pr)}</span><span>{pr[2]}</span></a></li>
+                    <li><a href={prUrl(pr)} target="_blank" rel="noopener" title={prId(pr)}>{pr[2]} ↗</a></li>
                   ))}
                 </ul>
-                {t.more && (
-                  <details>
-                    <summary>More pull requests in this area</summary>
-                    <ul class="prs">
-                      {t.more.map((pr) => (
-                        <li><a href={prUrl(pr)} target="_blank" rel="noopener"><span class="pr-id">{prId(pr)}</span><span>{pr[2]}</span></a></li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
               </div>
             </li>
           ))}
@@ -308,7 +233,7 @@ const timeline = [
             above was done together with teammates.
           </p>
           <p>
-            Everything on this page is public: the repos are open source and each item links to its pull request.
+            Everything on this page is public: the repos are open source, the main pieces link to their pull requests, and the full list is under My merged pull requests.
           </p>
           <div class="row-links">
             <a href={site} target="_blank" rel="noopener">fluent.bible ↗</a>
@@ -361,18 +286,9 @@ const timeline = [
   .t-body { min-width: 0; max-width: 44rem; }
   .t-body > p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
 
-  .prs { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; }
-  /* Phones: the id runs inline before the title; wider screens give ids their own column. */
-  .prs a { display: block; padding: 7px 0; text-decoration: none; border-top: 1px dashed var(--line); font-size: .9rem; }
-  .prs .pr-id { margin-right: 10px; }
-  @media (min-width: 560px) { .prs a { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0 14px; } .prs .pr-id { margin-right: 0; } }
-  .prs a:hover span:last-child { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-  .pr-id { font: 400 .78rem/1.7 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-
-  details { margin-top: 12px; }
-  summary { cursor: pointer; width: fit-content; font-size: .88rem; color: var(--accent); padding: 4px 0; }
-  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-  details .prs { margin-top: 6px; }
+  /* A few main pull requests per theme, as quiet title links. */
+  .prs { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .prs a { font-size: .88rem; color: var(--accent); text-underline-offset: 4px; }
 
   .credit { margin-top: clamp(32px, 4vw, 48px); max-width: 44rem; }
   .credit h3 { font-size: clamp(1.05rem, 1.5vw, 1.2rem); margin-bottom: 6px; }
