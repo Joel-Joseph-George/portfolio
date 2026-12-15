@@ -17,7 +17,7 @@ const { id, title, eyebrow, items } = Astro.props;
         <li class="tl">
           <span class="year">{x.period}</span>
           <div>
-            <h4>{x.title}</h4>
+            <h3>{x.title}</h3>
             <p class="org">{[x.org, x.location].filter(Boolean).join(" · ")}</p>
             {x.summary && <p>{x.summary}</p>}
           </div>

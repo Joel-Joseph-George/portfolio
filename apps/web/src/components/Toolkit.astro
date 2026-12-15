@@ -12,13 +12,13 @@ const { groups } = Astro.props;
 <ul class="srows kit-rows">
   {groups.map((g) => (
     <li>
-      <h5><Icon name={g.icon} /><span>{g.name}{g.description && <small>{g.description}</small>}</span></h5>
+      <h4><Icon name={g.icon} /><span>{g.name}{g.description && <small>{g.description}</small>}</span></h4>
       <ul class="sitems">
         {g.items.map((s) => {
           const logo = brandIcon(s.icon);
           return (
             <li>
-              <span class="chip" style={s.color ? `--c:${s.color}` : undefined}>
+              <span class={`chip${logo ? "" : " t"}`} style={s.color ? `--c:${s.color}` : undefined}>
                 {logo ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo.path} /></svg> : s.short || s.name.slice(0, 2)}
               </span>
               {s.name}

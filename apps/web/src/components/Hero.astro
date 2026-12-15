@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import type { Profile } from "@portfolio/shared";
 import BrandIcon from "./BrandIcon.astro";
 import { inline, mediaUrl } from "../lib/content";
@@ -14,6 +15,19 @@ const cv = mediaUrl(p.cv_path);
 const slides = p.hero_paths.map((path) => mediaUrl(path)).filter((u): u is string => Boolean(u));
 if (slides.length === 0 && portrait) slides.push(portrait);
 const hasPhoto = slides.length > 0;
+
+// Photos in Supabase are full size. Make smaller WebP copies at build time: the hero photo is at most
+// ~760px wide (1440px covers 2× screens) and the phone profile picture is a 72px circle.
+const resize = async (src: string, width: number) => {
+  try {
+    return (await getImage({ src, width, inferSize: true, format: "webp", quality: 78 })).src;
+  } catch (e) {
+    console.warn(`[hero] Using the original photo: ${(e as Error).message}`);
+    return src;
+  }
+};
+const slideSrcs = await Promise.all(slides.map((src) => resize(src, 1440)));
+const portraitSrc = portrait ? await resize(portrait, 224) : null;
 
 const words = p.name.trim().split(/\s+/);
 const initials = `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length - 1]?.[0] ?? "" : ""}`;
@@ -41,8 +55,8 @@ const initials = `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length 
     <div class="portrait">
       <!-- Phones: small round profile picture. -->
       <div class="portrait-img pfp">
-        {portrait ? (
-          <img src={portrait} alt={`Portrait of ${p.name}`} width="112" height="112" loading="lazy" decoding="async" />
+        {portraitSrc ? (
+          <img src={portraitSrc} alt={`Portrait of ${p.name}`} width="112" height="112" loading="lazy" decoding="async" />
         ) : (
           <span aria-hidden="true">{initials}</span>
         )}
@@ -51,7 +65,7 @@ const initials = `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length 
       <!-- Tablet and desktop: slideshow with slow crossfade. -->
       <div class="portrait-img slides" data-slides={slides.length}>
         {hasPhoto ? (
-          slides.map((src, i) => (
+          slideSrcs.map((src, i) => (
             <img
               src={src}
               alt={i === 0 ? `Photo of ${p.name}` : ""}
