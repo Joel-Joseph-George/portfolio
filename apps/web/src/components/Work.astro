@@ -44,15 +44,14 @@ const isExternal = (u: string) => /^https?:\/\//.test(u);
           </div>
         </div>
         {featured.slug === "convert-it" && (
-        <div class="shot" aria-hidden="true">
-          <div class="shot-bar"><i /><i /><i /><span>{featured.links[0]?.url.replace(/^https?:\/\//, "") ?? featured.slug}</span></div>
-          <div class="shot-body">
-            <div class="drop">Drop a file to convert</div>
-            <div class="tool"><b>HEIC → JPG</b><span class="badge local">● In your browser</span></div>
-            <div class="tool"><b>PDF → Word</b><span class="badge server">○ Server · best effort</span></div>
-            <div class="tool"><b>Chat with PDF</b><span class="badge local">● Search on device</span></div>
-          </div>
-        </div>
+        <a class="shot" href={featured.links[0]?.url ?? "#"} target="_blank" rel="noopener">
+          {/* Wide screens get the 16:9 poster, phones the 9:16 one: both show the app on a laptop and a phone. */}
+          <picture>
+            <source media="(max-width: 899px)" srcset="/work/convert-it-poster-9x16.webp" width="720" height="1280" />
+            <img src="/work/convert-it-poster-16x9.webp" width="1280" height="720" loading="lazy" decoding="async"
+              alt="ConvertIt on a laptop and a phone: every file tool you need, right in your browser, nothing uploaded" />
+          </picture>
+        </a>
         )}
       </article>
     )}
