@@ -131,18 +131,10 @@ h3 { font: 400 clamp(1.3rem, 2vw, 1.55rem)/1.2 var(--display); letter-spacing: -
 .row-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: .9rem; }
 .row-links a { color: var(--accent); text-underline-offset: 4px; }
 
-/* Product shot placeholder: a stylised ConvertIt window */
-.shot { border-radius: 12px; border: 1px solid var(--line); background: var(--bg); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--card) 60%, transparent); overflow: hidden; align-self: center; }
-.shot-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); align-items: center; }
-.shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-.shot-bar span { margin-left: 8px; font: 400 .7rem/1 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shot-body { padding: 18px; display: grid; gap: 10px; }
-.drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 22px 14px; text-align: center; font-size: .82rem; color: var(--muted); }
-.tool { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; }
-.tool b { font-weight: 500; }
-.badge { font: 500 .66rem/1 var(--mono); padding: 4px 6px; border-radius: 4px; white-space: nowrap; }
-.badge.local { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-.badge.server { color: var(--muted); background: var(--surface); }
+/* ConvertIt poster: 16:9 next to the text on wide screens, 9:16 under it on phones */
+.shot { display: block; align-self: center; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.shot img { display: block; width: 100%; height: auto; }
+@media (max-width: 899px) { .shot { width: min(100%, 360px); justify-self: center; } }
 
 /* Project list */
 .plist { list-style: none; margin: 0; padding: 0; }
