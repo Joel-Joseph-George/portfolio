@@ -1,0 +1,179 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import { getContent } from "../../lib/content";
+
+const c = await getContent();
+const p = c.profile;
+
+const sections = [
+  { id: "work", label: "Work", show: c.projects.length > 0 },
+  { id: "experience", label: "Experience", show: c.experience.some((x) => x.kind === "job") },
+  { id: "contact", label: "Contact", show: true },
+].filter((s) => s.show);
+
+const site = "https://fluent.bible";
+const org = "https://github.com/eten-tech-foundation";
+const myPrs =
+  "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJoel-Joseph-George+org%3Aeten-tech-foundation";
+
+// One to three main pull requests per theme, shown by title: [repo without the "fluent-" prefix, number, title].
+// The full list is one click away under "My merged pull requests".
+type PR = [string, number, string];
+const prUrl = ([repo, n]: PR) => `${org}/fluent-${repo}/pull/${n}`;
+
+const themes: { title: string; repos: string; text: string; prs: PR[] }[] = [
+  {
+    title: "Sign-in: Auth0 to Better Auth",
+    repos: "fluent-api · fluent-web",
+    text: "Moved sign-in for the API and the web app from Auth0 to Better Auth, then made it work for the phone app with long-lived mobile sessions and Bearer tokens. Later, as permissions moved to per-project grants, I limited each project's users to people with a grant on it and documented the model.",
+    prs: [
+      ["api", 157, "Migration: Auth0 to Better Auth"],
+      ["api", 170, "Better Auth for the mobile app"],
+    ],
+  },
+  {
+    title: "Offline sync for the phone app",
+    repos: "fluent-api",
+    text: "Translators often record with no signal, so the phone app keeps its own copy of their projects and syncs when it can. I shaped the API for that, and made sure a brief database error can't look like \"deleted\" to the app and wipe its local data.",
+    prs: [
+      ["api", 113, "Data the mobile database needs for sync"],
+      ["api", 500, "Real errors instead of \"not found\""],
+    ],
+  },
+  {
+    title: "Audio: pericopes, review and playback",
+    repos: "fluent-web · fluent-api · fluent-mobile",
+    text: "Drafting and recording by passage (a pericope) as well as by verse, from the database to the drafting screen. Recordings upload from the phone, and when a verse or passage has more than one take, the project manager gets an alert, listens on the review page and picks the one to keep. A stitched player plays a passage's verse recordings back to back as one track.",
+    prs: [
+      ["web", 323, "Pericope view"],
+      ["web", 553, "Audio review page"],
+      ["web", 586, "Stitched playback"],
+    ],
+  },
+  {
+    title: "YouVersion, Aquifer and AI",
+    repos: "fluent-api · fluent-web · fluent-ai",
+    text: "YouVersion and Aquifer clients on the API, so the web app gets source texts and translation helps through Fluent's own backend. In fluent-ai, a separate Python service, I set up the database, error handling and the Gemini integration.",
+    prs: [
+      ["api", 338, "YouVersion client"],
+      ["api", 331, "Aquifer resources"],
+      ["ai", 18, "Gemini integration"],
+    ],
+  },
+  {
+    title: "Everyday product work",
+    repos: "fluent-web · fluent-api",
+    text: "The peer-check workflow and project statuses, chapter assignments with text snapshots, the translator's dashboard and drafting view, managing project users, one search box for languages and Bibles, database seeding for each environment, and plenty of UI polish.",
+    prs: [
+      ["api", 54, "Chapter assignments and history"],
+      ["web", 467, "Language and Bible search"],
+    ],
+  },
+];
+---
+<Base
+  title={`Fluent case study · ${p.name}`}
+  description="Fluent: an open-source, audio-first Bible translation suite. What I built on it as a software developer at Bridge Connectivity Solutions × ETEN."
+>
+  <Nav shortName={p.short_name} sections={sections} home />
+  <main id="top" class="cs">
+    <header class="cs-head wrap">
+      <a class="back" href="/#work">← Selected work</a>
+      <div class="tagrow">
+        <span class="tag live">Live</span>
+        <span class="tag">Open source</span>
+        <span class="tag">2025 – now</span>
+      </div>
+      <h1>Fluent</h1>
+      <p class="lede">
+        An open-source, audio-first Bible translation suite by Bridge Connectivity Solutions × ETEN. Translators record
+        on a phone, often offline in the field, and project managers review the recordings on the web. I work on it as a
+        <strong>software developer</strong>, mostly on the web app and the API.
+      </p>
+      <p class="stackline">React · TanStack · Hono · Drizzle · Postgres · React Native · FastAPI · Gemini</p>
+      <div class="ctas">
+        <a class="btn primary" href={site} target="_blank" rel="noopener">fluent.bible ↗</a>
+        <a class="btn" href={org} target="_blank" rel="noopener">Source ↗</a>
+        <a class="text-link" href={myPrs} target="_blank" rel="noopener">My merged pull requests ↗</a>
+      </div>
+    </header>
+
+    <section class="sec" id="built">
+      <div class="wrap">
+        <div class="sec-head"><h2>What I built</h2><span class="eyebrow">Open source · public code</span></div>
+        <ol class="themes">
+          {themes.map((t, i) => (
+            <li class="theme">
+              <div class="t-side">
+                <span class="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{t.title}</h3>
+                <span class="repos">{t.repos.split(" · ").map((r, j) => <>{j > 0 && " · "}<span>{r}</span></>)}</span>
+              </div>
+              <div class="t-body">
+                <p>{t.text}</p>
+                <ul class="prs" aria-label="Pull requests">
+                  {t.prs.map((pr) => (
+                    <li><a href={prUrl(pr)} target="_blank" rel="noopener">{pr[2]} ↗</a></li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="credit">
+          <h3>Role and credit</h3>
+          <p>
+            Fluent is built by a team at <strong>Bridge Connectivity Solutions</strong> with <strong>ETEN</strong>. I'm
+            one of its software developers. Like everyone on the team, I pick up issues, build them across whichever
+            repos they touch and open a pull request, which a reviewer on the team reviews and merges. Some of the work
+            above was done together with teammates.
+          </p>
+          <p>
+            Everything on this page is public: the repos are open source, the main pieces link to their pull requests,
+            and the full list is under My merged pull requests.
+          </p>
+          <div class="row-links">
+            <a href={site} target="_blank" rel="noopener">fluent.bible ↗</a>
+            <a href={myPrs} target="_blank" rel="noopener">My merged pull requests ↗</a>
+            <a href="/#work">More work →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} {p.name}</span><a href="/">Back to the home page</a></div></footer>
+</Base>
+
+<style>
+  .cs-head { padding-block: clamp(28px, 5vw, 56px) clamp(24px, 3vw, 36px); }
+  .back { display: inline-block; font-size: .88rem; color: var(--muted); text-decoration: none; margin-bottom: 22px; }
+  .back:hover { color: var(--accent); }
+  .cs-head .lede { max-width: 40rem; margin-bottom: 12px; }
+  .stackline { font: 400 .76rem/1.7 var(--mono); color: var(--muted); margin: 0 0 24px; max-width: 40rem; }
+
+  /* Themes: title and repos on the left, a short story and its main pull requests on the right. */
+  .themes { list-style: none; margin: 0; padding: 0; }
+  .theme { display: grid; grid-template-columns: 1fr; gap: 10px; padding-block: clamp(20px, 2.6vw, 28px); border-bottom: 1px solid var(--line); }
+  .theme:first-child { padding-top: 0; }
+  @media (min-width: 820px) { .theme { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 40px; } }
+  .t-side { display: flex; flex-direction: column; gap: 6px; }
+  .num { font: 400 .78rem/1 var(--mono); color: var(--accent); }
+  .t-side h3 { font-size: clamp(1.15rem, 1.7vw, 1.35rem); margin: 0; }
+  .repos { font: 400 .74rem/1.5 var(--mono); color: var(--muted); }
+  .repos span { white-space: nowrap; }
+  .t-body { min-width: 0; max-width: 44rem; }
+  .t-body > p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .prs { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .prs a { font-size: .88rem; color: var(--accent); text-underline-offset: 4px; }
+
+  .credit { margin-top: clamp(32px, 4vw, 48px); max-width: 44rem; }
+  .credit h3 { font-size: clamp(1.05rem, 1.5vw, 1.2rem); margin-bottom: 6px; }
+  .credit p { margin: 0 0 12px; color: var(--muted); font-size: .93rem; }
+  .credit strong { color: var(--fg); font-weight: 500; }
+  .credit .row-links { margin-top: 18px; }
+
+  footer a { color: var(--muted); text-underline-offset: 4px; }
+</style>
