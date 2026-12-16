@@ -46,6 +46,13 @@ const posterHref = featured ? (featured.links.find((l) => !isExternal(l.url)) ??
               <a href={l.url} {...ext(l.url)}>{l.label} {arrow(l.url)}</a>
             ))}
           </div>
+          {featured.slug === "convert-it" && (
+            <p class="oss">
+              <span class="tag">Open source</span>
+              <a href="https://github.com/Joel-Joseph-George/doc-to-slides" target="_blank" rel="noopener">doc-to-slides ↗</a>
+              <span>the Word to PowerPoint summarizer, as its own package</span>
+            </p>
+          )}
         </div>
         {featured.slug === "convert-it" && (
         <a class="shot" href={posterHref} {...ext(posterHref)}>
@@ -85,3 +92,8 @@ const posterHref = featured ? (featured.links.find((l) => !isExternal(l.url)) ??
     </ul>
   </div>
 </section>
+
+<style>
+  .oss { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 18px 0 0; font-size: .85rem; color: var(--muted); }
+  .oss a { color: var(--accent); text-underline-offset: 4px; }
+</style>

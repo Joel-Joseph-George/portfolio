@@ -16,6 +16,27 @@ const media = "/work/convert-it";
 const app = "https://convert-it.site";
 const repo = "https://github.com/Joel-Joseph-George/convert-it";
 const release = `${repo}/releases/tag/v1.0.0`;
+const lib = {
+  repo: "https://github.com/Joel-Joseph-George/doc-to-slides",
+  npm: "https://www.npmjs.com/package/doc-to-slides",
+  tool: `${app}/tools/word-to-powerpoint`,
+};
+
+// The before/after: one Word section, and the slide it becomes. The sentences TextRank picks are marked on the page,
+// and the slide keeps them in document order, tidied ("However," dropped, "3." taken off the title).
+const docSentences = [
+  { text: "Across all four sites, the new watering schedule cut water use by 31%.", picked: true },
+  { text: "However, yields stayed within 2% of the control plots.", picked: true },
+  { text: "The trial ran from March to September.", picked: false },
+  { text: "Soil moisture was read every six hours.", picked: false },
+  { text: "Savings were largest on sandy soils, where runoff fell by half.", picked: true },
+  { text: "Two sensors failed in July and were replaced.", picked: false },
+];
+const slideBullets = [
+  "Across all four sites, the new watering schedule cut water use by 31%.",
+  "Yields stayed within 2% of the control plots.",
+  "Savings were largest on sandy soils, where runoff fell by half.",
+];
 
 const does = [
   { title: "PDF", text: "Edit, sign, fill, annotate, redact, compress and merge. Scan paper pages to PDF with a phone camera." },
@@ -162,6 +183,49 @@ const timeline = [
       </div>
     </section>
 
+    <section class="sec" id="slides">
+      <div class="wrap">
+        <div class="sec-head"><h2>Word to PowerPoint, and the open-source library behind it</h2><span class="eyebrow">MIT · npm</span></div>
+        <div class="slides-copy">
+          <p>
+            The Word to PowerPoint tool turns each section of a Word document into a slide. Its key points are picked
+            by TextRank, a ranking of the document's own sentences, not by an AI model, so it is free, private and gives
+            the same result every time. It was tuned on real theses and papers, so a long thesis becomes a deck rather
+            than a book.
+          </p>
+          <p>
+            The summarizer is published as its own package, <a href={lib.repo} target="_blank" rel="noopener">doc-to-slides</a>:
+            a library, a <code>.pptx</code> writer and a command-line tool, <code>npx doc-to-slides report.docx</code>.
+          </p>
+          <div class="row-links">
+            <a href={lib.tool} target="_blank" rel="noopener">Try Word to PowerPoint ↗</a>
+            <a href={lib.repo} target="_blank" rel="noopener">GitHub ↗</a>
+            <a href={lib.npm} target="_blank" rel="noopener">npm ↗</a>
+          </div>
+        </div>
+
+        <figure class="ba" aria-label="Before and after: a section of a Word document, and the slide made from it">
+          <div class="ba-side">
+            <div class="doc" aria-hidden="true">
+              <p class="doc-h">3. Results</p>
+              <p class="doc-p">
+                {docSentences.map((d) => <><span class={d.picked ? "pick" : ""}>{d.text}</span>{" "}</>)}
+              </p>
+            </div>
+            <span class="ba-cap">Word section · key sentences marked</span>
+          </div>
+          <span class="ba-arrow" aria-hidden="true">→</span>
+          <div class="ba-side">
+            <div class="slide" aria-hidden="true">
+              <p class="slide-h">Results</p>
+              <ul>{slideBullets.map((b) => <li>{b}</li>)}</ul>
+            </div>
+            <span class="ba-cap">The slide · full text in the speaker notes</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
     <section class="sec" id="engineering">
       <div class="wrap">
         <div class="sec-head"><h2>Engineering</h2><span class="eyebrow">Tested on desktop and phone</span></div>
@@ -262,6 +326,32 @@ const timeline = [
   .credit p { margin-bottom: 12px; }
   .credit strong { color: var(--fg); font-weight: 500; }
   .credit .row-links { margin-top: 18px; }
+
+  .slides-copy { max-width: 44rem; }
+  .slides-copy p { margin: -8px 0 20px; }
+  .slides-copy p + p { margin-top: 0; }
+  .slides-copy p a { color: var(--accent); text-underline-offset: 4px; }
+  code { font: 400 .86em/1 var(--mono); white-space: nowrap; padding: 2px 5px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line); }
+
+  .ba { margin-top: clamp(28px, 4vw, 44px); display: grid; gap: 14px; grid-template-columns: 1fr; align-items: center; max-width: 60rem; }
+  @media (min-width: 720px) { .ba { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.35fr); gap: 20px; } }
+  .ba-side { display: flex; flex-direction: column; gap: 10px; }
+  .ba-cap { font: 400 .76rem/1.4 var(--mono); color: var(--muted); text-align: center; }
+  .ba-arrow { justify-self: center; font: 400 1.4rem/1 var(--mono); color: var(--accent); }
+  @media (max-width: 719px) { .ba-arrow { transform: rotate(90deg); } }
+
+  /* A Word page: white paper with serif body text. Kept light in dark mode too, as paper is. */
+  .doc { background: #fff; color: #222; border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px 26px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .doc p { margin: 0; }
+  .doc .doc-h { font: 600 .92rem/1.3 Georgia, "Times New Roman", serif; color: #1f3864; margin-bottom: 10px; }
+  .doc-p { font: 400 .74rem/1.7 Georgia, "Times New Roman", serif; }
+  .doc .pick { background: #efeaff; box-shadow: inset 0 -2px 0 #b8a8f5; border-radius: 2px; }
+
+  /* The slide: 16:9, in the package's light theme. */
+  .slide { aspect-ratio: 16 / 9; background: #fff; color: #1d1b24; border: 1px solid var(--line); border-radius: 8px; padding: clamp(16px, 3vw, 28px); box-shadow: 0 1px 2px rgba(0,0,0,.06); display: flex; flex-direction: column; justify-content: center; }
+  .slide-h { margin: 0 0 clamp(8px, 1.6vw, 14px); font: 600 clamp(1rem, 2vw, 1.3rem)/1.2 var(--body); padding-bottom: 8px; border-bottom: 2px solid #5b36e0; align-self: flex-start; }
+  .slide ul { margin: 0; padding-left: 1.1em; display: grid; gap: clamp(4px, .8vw, 8px); font-size: clamp(.72rem, 1.25vw, .86rem); line-height: 1.4; }
+  .slide li::marker { color: #5b36e0; }
 
   footer a { color: var(--muted); text-underline-offset: 4px; }
 
